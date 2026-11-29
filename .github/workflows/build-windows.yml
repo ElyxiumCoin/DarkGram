@@ -65,12 +65,19 @@ jobs:
           }
           if ($LASTEXITCODE -ne 0) { throw 'Windows installer build failed.' }
 
+      - name: Collect Windows installer
+        shell: pwsh
+        run: |
+          $release = Join-Path $env:PROJECT_DIR 'release'
+          $installer = Get-ChildItem -Path $release -Filter '*.exe' -File | Select-Object -First 1
+          if (-not $installer) { throw "No .exe installer found in $release" }
+          Copy-Item -LiteralPath $installer.FullName -Destination $env:GITHUB_WORKSPACE -Force
+          Write-Host "Collected installer: $($installer.Name)"
+
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
           name: DarkGram-Windows-Installer
-          path: |
-            **/*.exe
-            **/*.msi
+          path: '*.exe'
           if-no-files-found: error
           retention-days: 14
