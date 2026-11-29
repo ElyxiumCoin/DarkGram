@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DarkGram</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="logo">D</div><div><b>DarkGram</b><small>MESSENGER</small></div></div>
+      <div class="search"><span>⌕</span><input id="search" placeholder="Поиск чатов"></div>
+      <div class="section-title">СООБЩЕНИЯ <span>•••</span></div>
+      <div id="chat-list" class="chat-list">
+        <div class="empty">Подключи Telegram,<br>чтобы загрузить чаты.</div>
+      </div>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span id="connection-label">Не подключён</span><button id="settings-btn">⚙</button></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><div class="eyebrow">PRIVATE MESSAGING</div><h1 id="current-title">Добро пожаловать в DarkGram</h1></div><div class="top-actions"><button class="icon-button call-action" id="audio-call" title="Аудиозвонок" aria-label="Аудиозвонок">☎</button><button class="icon-button call-action" id="video-call" title="Видеозвонок" aria-label="Видеозвонок">▣</button><button class="icon-button" id="accounts-open" title="Аккаунты" aria-label="Аккаунты">◎</button><button class="icon-button" id="theme-toggle" title="Сменить тему" aria-label="Сменить тему">◐</button><button class="icon-button" id="privacy-open" title="Приватность" aria-label="Приватность">◈</button><span class="pill">● SECURE SESSION</span><button class="avatar profile-trigger" id="profile-open" title="Мой профиль">DG</button></div></header>
+      <section id="welcome" class="welcome">
+        <div class="orb"><div class="orb-core">D</div></div>
+        <div class="welcome-tag">YOUR SPACE. YOUR CONVERSATIONS.</div>
+        <h2>Общайся <span>без границ.</span></h2>
+        <p>Подключи свой Telegram-аккаунт и открой привычные чаты<br>в новом неоновом интерфейсе.</p>
+        <button id="start-btn" class="primary">Подключить Telegram <span>→</span></button>
+        <div class="footnote">Работает на базе TDLib</div>
+      </section>
+      <section id="chat-view" class="chat-view hidden">
+        <div id="messages" class="messages"></div>
+        <form id="send-form" class="composer"><button id="attach-btn" class="tool-button" type="button" title="Отправить файл">＋</button><input id="message-input" placeholder="Написать сообщение..." autocomplete="off"><button id="voice-btn" class="tool-button" type="button" title="Записать голосовое">●</button><button class="send" type="submit">➤</button></form><div id="media-status" class="media-status"></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="call-dialog" class="call-dialog">
+    <div class="call-glow"></div>
+    <div class="call-avatar" id="call-avatar">DG</div>
+    <div class="eyebrow" id="call-kind">DARKGRAM CALL</div>
+    <h2 id="call-title">Звонок</h2>
+    <p id="call-subtitle">Подключение…</p>
+    <div class="call-status" id="call-status">Ожидание ответа</div>
+    <div class="call-controls">
+      <button id="accept-call" class="call-accept hidden" title="Принять">☎</button>
+      <button id="end-call" class="call-end" title="Завершить">✕</button>
+    </div>
+    <p class="call-footnote">Сигнализация TDLib. Передача аудио/видео требует отдельного VoIP-модуля.</p>
+  </dialog>
+  <dialog id="accounts-dialog">
+    <div class="dialog-head"><div class="logo">D</div><button id="close-accounts" class="close">×</button></div>
+    <div class="eyebrow">MULTI ACCOUNT</div><h2>Аккаунты</h2>
+    <p>Каждый аккаунт хранит отдельную базу TDLib на этом компьютере.</p>
+    <div id="accounts-list" class="accounts-list"></div>
+    <button id="add-account" class="primary">＋ Добавить аккаунт</button>
+    <p class="privacy-note">При переключении откроется выбранная сессия. Для нового аккаунта потребуется отдельная авторизация Telegram.</p>
+  </dialog>
+  <dialog id="profile-dialog">
+    <div class="dialog-head"><div class="logo">D</div><button id="close-profile" class="close">×</button></div>
+    <div class="eyebrow">TELEGRAM ACCOUNT</div>
+    <div class="profile-card">
+      <div class="profile-avatar" id="profile-avatar">DG</div>
+      <div><h2 id="profile-name">Мой профиль</h2><p id="profile-username">@username</p></div>
+    </div>
+    <div class="profile-details">
+      <div><small>Телефон</small><b id="profile-phone">—</b></div>
+      <div><small>ID аккаунта</small><b id="profile-id">—</b></div>
+    </div>
+    <p class="privacy-note">Данные профиля загружаются напрямую из авторизованного Telegram-аккаунта.</p>
+  </dialog>
+  <dialog id="privacy-dialog">
+    <div class="dialog-head"><div class="logo">D</div><button id="close-privacy" class="close">×</button></div>
+    <div class="eyebrow">DARKGRAM CONTROL CENTER</div><h2>Центр приватности</h2>
+    <p>Настройки приватности и локального хранения на этом компьютере.</p>
+    <div class="privacy-summary">
+      <div><strong>01</strong><span>Контроль прочтения</span></div>
+      <div><strong>02</strong><span>Локальный архив</span></div>
+      <div><strong>03</strong><span>Настройки устройства</span></div>
+    </div>
+    <label class="setting-row"><span><b>Не отправлять отметку о прочтении</b><small>DarkGram не будет автоматически вызывать действие просмотра сообщения.</small></span><input id="stealth-read" type="checkbox"></label>
+    <label class="setting-row"><span><b>Разрешить локальное сохранение</b><small>Добавляет кнопку сохранения текста сообщения в локальный архив на этом ПК.</small></span><input id="save-disappearing" type="checkbox"></label>
+    <p class="privacy-note">Важно: это не гарантирует скрытый просмотр во всех типах чатов. Telegram/TDLib могут иметь серверные ограничения. Локальное сохранение не восстанавливает уже исчезнувшие сообщения и в этой версии сохраняет текст, а не защищённые медиафайлы.</p>
+    <button id="save-privacy" class="primary">Сохранить настройки</button>
+    <div id="privacy-status" class="error"></div>
+  </dialog>
+  <dialog id="auth-dialog">
+    <div class="dialog-head"><div class="logo">D</div><button id="close-dialog" class="close">×</button></div>
+    <div class="eyebrow">TELEGRAM AUTHENTICATION</div><h2 id="auth-title">Подключение аккаунта</h2>
+    <p id="auth-description">Введи номер телефона в международном формате.</p>
+    <form id="auth-form"><input id="auth-input" placeholder="+371..." required><button class="primary" type="submit">Продолжить →</button></form>
+    <div id="auth-error" class="error"></div>
+    <small>Код подтверждения придёт от Telegram. Никому его не сообщай.</small>
+  </dialog>
+  <script src="renderer.js"></script>
+</body>
+</html>

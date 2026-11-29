@@ -1,0 +1,49 @@
+{
+  "name": "darkgram-desktop",
+  "version": "0.5.0",
+  "private": true,
+  "description": "DarkGram — unofficial Telegram Desktop client powered by TDLib",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "tdl": "^8.0.0",
+    "tdl-tdlib-addon": "^1.2.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.darkgram.desktop",
+    "productName": "DarkGram",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "DarkGram-Setup-${version}.${ext}"
+    },
+    "directories": {
+      "output": "release"
+    },
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DarkGram"
+    }
+  }
+}
