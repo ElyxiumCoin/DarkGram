@@ -34,6 +34,11 @@ jobs:
           "PROJECT_DIR=$($pkg.Directory.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
           Write-Host "Project directory: $($pkg.Directory.FullName)"
 
+      - name: Patch TDLib startup error handling
+        shell: pwsh
+        run: |
+          node "$env:GITHUB_WORKSPACE/.github/scripts/patch-darkgram.js" "$env:PROJECT_DIR"
+
       - name: Set up Python for node-gyp
         uses: actions/setup-python@v5
         with:
