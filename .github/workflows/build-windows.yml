@@ -1,0 +1,67 @@
+name: Build DarkGram for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.zip'
+      - '.github/workflows/build-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract DarkGram source archive
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem -Path . -Filter 'DarkGram-Windows-AutoBuild-0.5.0.zip' -Recurse | Select-Object -First 1
+          if (-not $zip) { throw 'DarkGram-Windows-AutoBuild-0.5.0.zip was not found in the repository.' }
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath "$env:RUNNER_TEMP\darkgram" -Force
+          $pkg = Get-ChildItem -Path "$env:RUNNER_TEMP\darkgram" -Filter package.json -Recurse | Select-Object -First 1
+          if (-not $pkg) { throw 'package.json was not found inside the archive.' }
+          "PROJECT_DIR=$($pkg.Directory.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "Project directory: $($pkg.Directory.FullName)"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: ''
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          Set-Location $env:PROJECT_DIR
+          npm install --no-audit --no-fund
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          Set-Location $env:PROJECT_DIR
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          $scripts = $pkg.scripts
+          if ($scripts -and $scripts.dist) {
+            npm run dist -- --win nsis
+          } elseif ($scripts -and $scripts.build) {
+            npm run build -- --win nsis
+          } else {
+            npx electron-builder --win nsis
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Windows installer build failed.' }
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: DarkGram-Windows-Installer
+          path: |
+            **/*.exe
+            **/*.msi
+          if-no-files-found: error
+          retention-days: 14
