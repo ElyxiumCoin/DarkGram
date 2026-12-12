@@ -406,6 +406,126 @@ const gifts = [
     "name": "Gem Signet",
     "slug": "gemsignet",
     "price": 105
+  },
+  {
+    "name": "Clover Pin",
+    "slug": "cloverpin",
+    "price": 9
+  },
+  {
+    "name": "Pretty Posy",
+    "slug": "prettyposy",
+    "price": 9
+  },
+  {
+    "name": "Bunny Muffin",
+    "slug": "bunnymuffin",
+    "price": 14
+  },
+  {
+    "name": "Spring Basket",
+    "slug": "springbasket",
+    "price": 10
+  },
+  {
+    "name": "Holiday Drink",
+    "slug": "holidaydrink",
+    "price": 8
+  },
+  {
+    "name": "Mousse Cake",
+    "slug": "moussecake",
+    "price": 9
+  },
+  {
+    "name": "Bow Tie",
+    "slug": "bowtie",
+    "price": 9
+  },
+  {
+    "name": "Jolly Chimp",
+    "slug": "jollychimp",
+    "price": 12
+  },
+  {
+    "name": "Record Player",
+    "slug": "recordplayer",
+    "price": 20
+  },
+  {
+    "name": "Input Key",
+    "slug": "inputkey",
+    "price": 11
+  },
+  {
+    "name": "Fine Pen",
+    "slug": "finepen",
+    "price": 13
+  },
+  {
+    "name": "Tama Gadget",
+    "slug": "tamagadget",
+    "price": 8
+  },
+  {
+    "name": "Star Notepad",
+    "slug": "starnotepad",
+    "price": 8
+  },
+  {
+    "name": "Party Sparkler",
+    "slug": "partysparkler",
+    "price": 9
+  },
+  {
+    "name": "Ionic Dryer",
+    "slug": "ionicdryer",
+    "price": 25
+  },
+  {
+    "name": "Restless Jar",
+    "slug": "restlessjar",
+    "price": 9
+  },
+  {
+    "name": "Timeless Book",
+    "slug": "timelessbook",
+    "price": 8
+  },
+  {
+    "name": "Myth Mask",
+    "slug": "mythmask",
+    "price": 14
+  },
+  {
+    "name": "Eternal Candle",
+    "slug": "eternalcandle",
+    "price": 10
+  },
+  {
+    "name": "Hex Pot",
+    "slug": "hexpot",
+    "price": 8
+  },
+  {
+    "name": "Faith Amulet",
+    "slug": "faithamulet",
+    "price": 10
+  },
+  {
+    "name": "Witch Hat",
+    "slug": "witchhat",
+    "price": 9
+  },
+  {
+    "name": "Voodoo Doll",
+    "slug": "voodoodoll",
+    "price": 63
+  },
+  {
+    "name": "Rare Bird",
+    "slug": "rarebird",
+    "price": 40
   }
 ];
 const names = gifts.map(gift => gift.name);
@@ -445,23 +565,32 @@ const caseContents = [
   [3, 6, 1, 14, 15, 16, 17, 18, 32, 33, 34, 35, 36, 37, 38, 39],
   [8, 4, 5, 19, 20, 21, 22, 23, 40, 41, 42, 43, 44, 45, 46, 47]
 ];
+const freeCases = [
+  ['Рассвет',0,'#ffca85','#b45e36',[]],
+  ['Радиоволна',0,'#89d7ff','#31559e',[]],
+  ['Гримуар',0,'#e5acfa','#79428b',[]]
+];
+const freePools = [[48,49,50,51,52,53,54,55],[56,57,58,59,60,61,62,63],[64,65,66,67,68,69,70,71]];
+const allCases = [...cases,...freeCases];
+const allPools = [...caseContents,...freePools];
 const positionChances = [26, 19, 14, 10, 8, 6, 5, 3.5, 2.5, 2, 1.5, 1, 0.7, 0.4, 0.25, 0.15];
 function updateChances() {
-  caseContents.forEach((ids, caseIndex) => {
+  allPools.forEach((ids, caseIndex) => {
+    const weights = caseIndex < cases.length ? positionChances : [32,24,16,12,8,5,2,1];
     const sorted = [...ids].sort((a,b) => gifts[a].price - gifts[b].price);
     const chances = Array(gifts.length).fill(0);
     for (let start = 0; start < sorted.length;) {
       let end = start + 1;
       while (end < sorted.length && gifts[sorted[end]].price === gifts[sorted[start]].price) end++;
-      const groupChance = positionChances.slice(start,end).reduce((sum, chance) => sum + chance, 0);
+      const groupChance = weights.slice(start,end).reduce((sum, chance) => sum + chance, 0);
       for (const id of sorted.slice(start,end)) chances[id] = groupChance / (end-start);
       start = end;
     }
-    cases[caseIndex][4] = chances;
+    allCases[caseIndex][4] = chances;
   });
 }
 updateChances();
-const value=gifts.map(gift => Math.round(gift.price * 10)),rarity=['Обычный','Редкий','Эпический','Легендарный'],tones=['#60c6ff','#ba8aff','#ff73b7','#ffca57'],rank=i=>{const chance=cases[caseContents.findIndex(ids=>ids.includes(i))][4][i];return chance<=2?3:chance<=8?2:chance<=16?1:0};
+const value=gifts.map(gift => Math.round(gift.price * 10)),rarity=['Обычный','Редкий','Эпический','Легендарный'],tones=['#60c6ff','#ba8aff','#ff73b7','#ffca57'],rank=i=>{const chance=allCases[allPools.findIndex(ids=>ids.includes(i))][4][i];return chance<=2?3:chance<=8?2:chance<=16?1:0};
 const key='giftRush_v1';let s={cash:1500,items:[],seen:[],count:0,day:'',sound:true},local=true;
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)))}catch{local=false}
 const xpPerCase = [20, 40, 80];
@@ -544,7 +673,7 @@ function bonus(d){if(d?s.day===today():s.cash>=100)return;if(d)s.day=today();s.c
 function show(html,style=''){modal.className=style;modal.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0;enterSurface(modal)}
 function info(i,id){const r=rank(i);modal.style.setProperty('--r',tones[r]);show(`<span class="rate">${rarity[r]}</span>${art(i)}<h2>${names[i]} ${id?'#'+id:''}</h2><p>${id?'Игровой подарок':'Шанс выпадения · <span data-odds="'+i+'">'+cases[c][4][i].toLocaleString('ru')+'%</span>'}<br>Минимум коллекции · <b data-market="${i}">${market(i)}</b><br><a href="https://t.me/nft/${gifts[i].slug}-1" target="_blank" rel="noopener">Посмотреть образец №1</a><br><small>Котировка от <span data-date>${marketDate}</span> · <a href="https://atlannn.github.io/telegram-gifts-floor-price/" target="_blank" rel="noopener">Baltic Assets</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small><br>Игровой обмен · ${coin} ${value[i]}</p>${id?'<button class="cta" onclick="sell(['+id+'])">Обменять на звёзды</button>':''}<button class="secondary" onclick="modal.close()">Закрыть</button>`,'win')}
 function sell(ids){s.items=s.items.filter(o=>{if(!ids.includes(o.id))return true;s.cash+=value[o.i];return false});save();modal.close();render();beep(720)}
-function pick(caseIndex=c){let x=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*100;return cases[caseIndex][4].findIndex(w=>(x-=w)<0)}
+function pick(caseIndex=c){let x=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*100;return allCases[caseIndex][4].findIndex(w=>(x-=w)<0)}
 modal.oncancel=e=>{if(busy)e.preventDefault()};
 async function spinRewards(rewards, caseIndex=c) {
   const winningSlot = 17;
@@ -589,31 +718,39 @@ function freePeriod(index, now=new Date()) {
   return {key,next:start.toLocaleDateString('ru',{day:'numeric',month:'long',timeZone:'UTC'})};
 }
 function available(index) {return s.freeClaims?.[index] !== freePeriod(index).key}
+function freeArt(index) {
+  const drawings = [
+    '<path fill="#ad5030" d="M15 44Q26 13 70 18Q106 21 115 44L108 74Q64 90 23 73Z"/><path fill="#ffcc7d" d="M14 42Q62 29 117 42L115 51Q65 64 15 51Z"/><path fill="#eb8541" d="M23 52Q65 66 109 52L105 70Q61 84 26 69Z"/><circle cx="65" cy="50" r="13" fill="#63301f"/><circle cx="65" cy="50" r="8" fill="#ffe29b"/><path d="M37 37Q62 13 88 36" fill="none" stroke="#ffe0a3" stroke-width="4"/>',
+    '<path d="M42 27V18Q42 12 48 12H82Q88 12 88 18V27" fill="none" stroke="#8fb8de" stroke-width="5"/><rect x="14" y="24" width="104" height="51" rx="10" fill="#294575" stroke="#afdfff" stroke-width="3"/><rect x="22" y="32" width="88" height="18" rx="4" fill="#101e3c"/><path d="M27 42H45L50 37 57 47 64 34 71 45 77 40H104" stroke="#73e7ff" fill="none" stroke-width="2"/><path d="M26 59H75M26 65H75" stroke="#758fc6" stroke-width="3"/><circle cx="98" cy="62" r="7" fill="#a6eaff"/>',
+    '<path d="M20 22L99 12 116 24V68L36 83 19 72Z" fill="#50264e" stroke="#e5b5d9" stroke-width="3"/><path d="M24 25L97 16 109 24 35 36Z" fill="#e4c1a0"/><path d="M36 38L113 25V66L36 79Z" fill="#794174"/><path d="M43 41L106 30V61L43 73Z" fill="none" stroke="#db9fd4" stroke-width="2"/><path d="M78 36Q58 48 75 61Q59 61 59 51Q59 41 78 36Z" fill="#ffe09f"/>'
+  ];
+  return `<svg viewBox="0 0 132 92" width="100%" aria-hidden="true"><ellipse cx="66" cy="81" rx="46" ry="5" fill="#111" opacity=".35"/>${drawings[index]}</svg>`;
+}
 function freeShowcase() {
   return `<div class="section-head"><h2>Бесплатные сундуки</h2><small>По Киеву</small></div>`+freeSchedules.map(([name,schedule],index)=>{
     const ready=available(index);
-    const template=['#chest','#neon-chest','#royal-chest'][index];
-    return `<article class="free-card" style="--a:${cases[index][2]};--b:${cases[index][3]}">
-      <div class="free-art" aria-hidden="true">${$(template).innerHTML}</div><div class="free-copy"><small>${schedule} · 00:00</small>
-      <h2>${name}</h2><button class="contents" onclick="freeContents(${index})">Состав и шансы ›</button></div>
+    const chest=freeCases[index];
+    return `<article class="free-card" style="--a:${chest[2]};--b:${chest[3]}">
+      <div class="free-art" aria-hidden="true">${freeArt(index)}</div><div class="free-copy"><small>${name} · ${schedule.toLowerCase()} в 00:00</small>
+      <h2>${chest[0]}</h2><button class="contents" onclick="freeContents(${index})">Состав и шансы ›</button></div>
       <button class="free-open" onclick="roll(${index})" ${ready?'':'disabled'}>${ready?'Открыть бесплатно':'Снова '+freePeriod(index).next}</button></article>`;
   }).join('');
 }
 function freeContents(index) {
-  const odds=cases[index][4];
-  show(`<h2>${freeSchedules[index][0]} сундук</h2><div class="grid">${caseContents[index].slice().sort((a,b)=>odds[b]-odds[a]).map(i=>card(i,odds[i].toLocaleString('ru')+'%','')).join('')}</div><button class="secondary" onclick="modal.close()">Закрыть</button>`);
+  const odds=freeCases[index][4];
+  show(`<h2>${freeCases[index][0]}</h2><div class="grid">${freePools[index].slice().sort((a,b)=>odds[b]-odds[a]).map(i=>card(i,odds[i].toLocaleString('ru')+'%','')).join('')}</div><button class="secondary" onclick="modal.close()">Закрыть</button>`);
 }
 async function roll(freeIndex=null){
 if(busy)return;
 const free = freeIndex !== null;
 if(free && (!Number.isInteger(freeIndex) || !freeSchedules[freeIndex] || !available(freeIndex))) return;
-const caseIndex=free ? freeIndex : c;
+const caseIndex=free ? cases.length + freeIndex : c;
 const quantity=free ? 1 : n;
 let cost=free ? 0 : cases[caseIndex][1]*quantity;
 if(s.cash<cost)return show(`<h2>Не хватает ${coin} ${cost-s.cash}</h2><p>Обменяйте подарки на звёзды или проверьте доступные бонусы.</p><button class="cta" onclick="modal.close();go(2)">Бонусы</button><button class="secondary" onclick="modal.close()">Закрыть</button>`);
 busy=true;
 const previousLevel = levelProgress().level;
-const gained = xpPerCase[caseIndex] * quantity;
+const gained = xpPerCase[free ? freeIndex : caseIndex] * quantity;
 if(free){s.freeClaims ??= {};s.freeClaims[freeIndex]=freePeriod(freeIndex).key;}
 s.xp += gained;
 s.cash-=cost;let won=Array.from({length:quantity},()=>({id:++s.count,i:pick(caseIndex)}));s.items.push(...won);s.seen=[...new Set([...s.seen,...won.map(o=>o.i)])];save();beep(340);
