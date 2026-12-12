@@ -19,7 +19,22 @@ nav{background:#131216fa;border-color:#332d36}nav button,.muted,small,.note,p{co
 nav .on svg{filter:drop-shadow(0 0 6px #c685fa55)}
 .win{background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--r) 20%,#211c25),#19171c 70%)}
 button:focus-visible{outline:2px solid #efceff;outline-offset:2px}
-img.art{height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}.card small{display:block;margin-top:4px;font-size:11px}a{color:#dabaff}</style>
+img.art{height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}.card small{display:block;margin-top:4px;font-size:11px}a{color:#dabaff}
+.case-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 12px}
+.case-picker button{border:1px solid #39333d;border-radius:12px;background:#17151b;text-align:left;padding:10px 8px;color:#c1b9c8}
+.case-picker strong,.case-picker small{display:block}.case-picker strong{font-size:clamp(10px,3vw,14px)}
+.case-picker small{margin-top:4px;color:inherit}.case-picker .coin{width:14px}
+.case-picker [aria-pressed=true]{background:color-mix(in srgb,var(--tint) 14%,#161119);color:white;border-color:var(--tint)}
+.hero h1{font-weight:825;margin:6px 0 14px}.stage{height:clamp(156px,24vh,222px)}
+.opening-controls{position:relative;display:flex;gap:8px;align-items:stretch}.opening-controls .tabs{margin:0;flex:0 0 36%;gap:0;align-items:center}.opening-controls .tabs button{height:42px}.opening-controls .cta{flex:1;font-size:clamp(14px,3.7vw,18px)}
+.collectible{padding:5px 5px 10px;display:flex;flex-direction:column;text-align:left;gap:0;overflow:hidden}
+.collectible:before{display:none}.picture{position:relative;width:100%;display:block}.collectible .art{border-radius:9px;width:100%;max-width:none;margin:0}
+.badge{position:absolute;bottom:5px;right:5px;background:#111018e6;color:white;border-radius:7px;padding:3px 6px;font:700 11px system-ui}
+.collectible strong,.collectible small{margin:7px 3px 0}.collectible small{margin-top:3px;color:var(--r);font-variant-numeric:tabular-nums}
+.album-meter{display:flex;gap:4px;margin-top:14px}.album-meter i{flex:1;height:6px;border-radius:4px;background:#38323c}.album-meter .found{background:#d8b0ef}
+.win-price{margin:10px 0}.win>.art{border-radius:18px;margin:12px auto}.win .collectible .art{animation:none}.win-price b{color:#eee4f2}
+@media(max-width:365px){.opening-controls{flex-direction:column}.opening-controls .cta{flex:auto}.case-picker{gap:4px}.case-picker button{padding:8px 4px}}
+</style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="gold" x2=".35" y2="1"><stop stop-color="#fffec6"/><stop offset=".4" stop-color="#ffdf44"/><stop offset="1" stop-color="#ff8c0b"/></linearGradient>
 <path id="star" d="M0-46Q5-46 8-39L18-18 41-15Q54-13 45-3L27 14 31 37Q33 49 21 44L0 33 -21 44Q-33 49-31 37L-27 14 -45-3Q-54-13-41-15L-18-18-8-39Q-5-46 0-46"/>
@@ -130,7 +145,20 @@ function wallet(){$('#wallet').innerHTML=coin+s.cash.toLocaleString('ru')+'<span
 function beep(f){if(!s.sound)return;try{ctx??=new AudioContext();let a=ctx.createOscillator(),g=ctx.createGain();a.frequency.value=f;g.gain.value=.045;g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.13);a.connect(g).connect(ctx.destination);a.start();a.stop(ctx.currentTime+.14)}catch{}}
 const icons=['M3 10H21V6H3ZM5 10V21H19V10M12 6V21M12 6C1 6 9-4 12 6C23 6 15-4 12 6','M3 4H10V11H3ZM14 4H21V11H14ZM3 15H10V21H3ZM14 15H21V21H14Z','M3 12A9 9 0 1 1 21 12A9 9 0 1 1 3 12M12 7V17M7 12H17'];
 const icon=d=>`<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
-function card(i,label,action){return `<button class="card" style="--r:${tones[rank(i)]}" onclick="${action}">${art(i)}${names[i]}<span class="rate">${label}</span><small data-market="${i}">${market(i)}</small></button>`}
+function card(i, label, action) {
+  const tag = action ? 'button' : 'div';
+  const interaction = action ? `onclick="${action}"` : '';
+  return `<${tag} class="card collectible" style="--r:${tones[rank(i)]}" ${interaction}>
+    <span class="picture">${art(i)}<span class="badge">${label}</span></span>
+    <strong>${names[i]}</strong><small data-market="${i}">${market(i)}</small>
+  </${tag}>`;
+}
+function casePicker() {
+  return cases.map(([name,price,tint], index) =>
+    `<button aria-pressed="${index === c}" style="--tint:${tint}" onclick="switchCase(${index}-c)">
+      <strong>${name}</strong><small>${coin} ${price}</small>
+    </button>`).join('');
+}
 function go(p){if(busy)return;page=p;render();scrollTo(0,0)}
 function switchCase(d){if(busy)return;c=(c+d+3)%3;n=1;render()}
 const today=()=>new Date().toDateString();
@@ -138,15 +166,15 @@ function render(){
 wallet();$('nav').innerHTML=['Кейсы','Коллекция','Бонусы'].map((t,i)=>`<button class="${page===i?'on':''}" onclick="go(${i})">${icon(icons[i])}${t}</button>`).join('');
 const [name,price,a,b,w]=cases[c];document.body.style.setProperty('--a',a);document.body.style.setProperty('--b',b);
 if(!page){
-main.innerHTML=`<section class="hero"><div class="tag">Кейсы DarkGram</div><div class="stage"><button class="arr" aria-label="Назад" onclick="switchCase(-1)">${icon('M15 6L9 12 15 18')}</button>
+main.innerHTML=`<div class="case-picker" aria-label="Выбор кейса">${casePicker()}</div><section class="hero"><div class="stage"><button class="arr" aria-label="Назад" onclick="switchCase(-1)">${icon('M15 6L9 12 15 18')}</button>
 ${Array.from({length:28},(_,j)=>`<span class="spark" style="left:${(j*37+9)%98}%;top:${(j*53+3)%90}%;font-size:${j%4?6:17}px;opacity:${.35+j%6/10}">✦</span>`).join('')}
-${$('#chest').innerHTML}<button class="arr" aria-label="Вперёд" onclick="switchCase(1)">${icon('M9 6L15 12 9 18')}</button></div><h1>${name}</h1><div class="dots">${cases.map((_,i)=>'<i class="'+(i===c?'on':'')+'"></i>').join('')}</div>
-<button class="cta" id="open" onclick="roll()">Открыть за ${coin} ${n*price}</button></section>
+${$('#chest').innerHTML}<button class="arr" aria-label="Вперёд" onclick="switchCase(1)">${icon('M9 6L15 12 9 18')}</button></div><h1>${name}</h1><div class="opening-controls">
 <div class="tabs">${[1,3,5].map(k=>`<button class="${n===k?'on':''}" onclick="n=${k};render()">×${k}</button>`).join('')}</div>
+<button class="cta" id="open" onclick="roll()">Открыть за ${coin} ${n*price}</button></div></section>
 <div class="row"><h2>Внутри кейса</h2><small>9 подарков</small></div><div class="grid">${names.map((_,i)=>8-i).map(i=>card(i,w[i].toLocaleString('ru')+'%','info('+i+')')).join('')}</div>`;
 let x;$('.stage').ontouchstart=e=>x=e.touches[0].clientX;$('.stage').ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>55)switchCase(dx<0?1:-1)}
 }else if(page===1){
-main.innerHTML=`<h1>Коллекция</h1><div class="panel row"><b>Найдено ${s.seen.length} из 9</b><small>Открыто кейсов · ${s.count}</small></div><h2>Мои подарки · ${s.items.length}</h2><div class="grid">${s.items.slice().reverse().map(o=>card(o.i,'#'+o.id,'info('+o.i+','+o.id+')')).join('')}</div>`+(!s.items.length?'<p>Здесь появятся подарки из открытых кейсов.</p><button class="cta" onclick="go(0)">К кейсам</button>':'')
+main.innerHTML=`<h1>Коллекция</h1><div class="panel"><div class="row"><b>Найдено ${s.seen.length} из 9</b><small>Открыто кейсов · ${s.count}</small></div><div class="album-meter" aria-hidden="true">${names.map((_,i)=>`<i class="${s.seen.includes(i)?'found':''}"></i>`).join('')}</div></div><h2>Мои подарки · ${s.items.length}</h2><div class="grid">${s.items.slice().reverse().map(o=>card(o.i,'#'+o.id,'info('+o.i+','+o.id+')')).join('')}</div>`+(!s.items.length?'<p>Здесь появятся подарки из открытых кейсов.</p><button class="cta" onclick="go(0)">К кейсам</button>':'')
 }else main.innerHTML=`<h1>Бонусы</h1><section class="panel"><h2>Ежедневный подарок</h2><p>Забирайте 500 звёзд каждый день.</p><button class="cta" onclick="bonus(1)" ${s.day===today()?'disabled':''}>${s.day===today()?'Получено · до завтра':'Забрать '+coin+' 500'}</button></section><section class="panel"><h2>Запас звёзд</h2><p>Если осталось меньше 100 звёзд, пополните баланс бесплатно.</p><button class="cta" onclick="bonus(0)" ${s.cash>=100?'disabled':''}>Получить ${coin} 300</button></section><button class="panel row" style="width:100%" onclick="s.sound=!s.sound;save();render();beep(600)">Звук <span>${s.sound?'Включён':'Выключен'}</span></button>`;
 main.insertAdjacentHTML('beforeend','<div class="note">Минимум коллекции на Fragment, включая аукционы · <span data-date>'+marketDate+'</span>. Цены: <a href="https://atlannn.github.io/telegram-gifts-floor-price/">Telegram gifts floor prices, Baltic Assets</a> (CC BY 4.0). Игровой обмен фиксирован по 10 звёзд за GRAM на 2026-12-11. Все подарки и звёзды игровые, без вывода.<br>'+(local?'Прогресс хранится в этом браузере.':'Хранилище недоступно. Прогресс временный.')+'</div>')
 }
@@ -167,7 +195,7 @@ let anim=$('.belt').animate([{transform:'translateX(0)'},{transform:'translateX(
 $('.track + button').onclick=()=>anim.finish();
 await anim.finished;busy=false;beep(730);setTimeout(()=>beep(980),120);
 const i=won[0].i;modal.style.setProperty('--r',tones[rank(i)]);
-show(`<h2>${won.length===1?'Ваш подарок':'Ваши подарки'}</h2>${won.length===1?art(i)+'<h2>'+names[i]+' #'+won[0].id+'</h2><span class="rate">'+rarity[rank(i)]+'</span>':'<div class="grid">'+won.map(o=>card(o.i,'#'+o.id,'')).join('')+'</div>'}<p>Добавлено в коллекцию</p><button class="cta" onclick="modal.close()">Оставить</button><button class="secondary" onclick="sell([${won.map(o=>o.id)}])">Обменять ${won.length>1?'всё ':''}на ${coin} ${won.reduce((a,o)=>a+value[o.i],0)}</button>`,'win')
+show(`<h2>${won.length===1?'Ваш подарок':'Ваши подарки'}</h2>${won.length===1?art(i)+'<h2>'+names[i]+' #'+won[0].id+'</h2><span class="rate">'+rarity[rank(i)]+'</span><p class="win-price">Минимум коллекции · <b data-market="'+i+'">'+market(i)+'</b></p>':'<div class="grid">'+won.map(o=>card(o.i,'#'+o.id,'')).join('')+'</div>'}<p>Добавлено в коллекцию</p><button class="cta" onclick="modal.close()">Продолжить</button><button class="secondary" onclick="sell([${won.map(o=>o.id)}])">Обменять ${won.length>1?'всё ':''}на ${coin} ${won.reduce((a,o)=>a+value[o.i],0)}</button>`,'win')
 }
 render()
 refreshMarket()
