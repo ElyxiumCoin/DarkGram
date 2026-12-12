@@ -43,6 +43,17 @@ img.art{height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}.card sma
 .tile .art{width:100%;height:var(--tile-size);margin:0;object-fit:cover}
 .track:after{pointer-events:none}
 .album-meter{display:grid;grid-template-columns:repeat(16,1fr)}
+
+.hero{border-radius:22px;border-color:color-mix(in srgb,var(--a) 35%,#28202e);background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--b) 48%,#18151d),#141219 79%)}
+.hero:before{opacity:.56}
+.hero[data-case="1"]:before{background:repeating-linear-gradient(125deg,transparent 0 20px,#83ffce28 21px,transparent 22px 44px)}
+.hero[data-case="2"]:before{background:repeating-conic-gradient(from -18deg at 50% 88%,#ffdd9c20 0deg,transparent 1deg 12deg)}
+.hero h1{letter-spacing:-.055em;font-size:clamp(26px,7vw,37px)}
+#open{background:linear-gradient(110deg,color-mix(in srgb,var(--a) 62%,white),var(--a));color:#17131a}
+.case-picker button{position:relative;overflow:hidden}.case-picker [aria-pressed="true"]:after{content:"";position:absolute;bottom:0;left:14%;right:14%;height:2px;background:var(--tint)}
+.reels .track:after{inset:2px auto 2px 50%;width:var(--tile-size);transform:translateX(-50%);background:transparent;border:2px solid #ecd0ff;border-radius:12px;box-sizing:border-box;box-shadow:0 0 0 180px #08070d50}
+.tile.landed{position:relative;z-index:1;border-radius:10px;outline:2px solid #f1d6ff;outline-offset:-2px}
+nav .on{position:relative}nav .on:before{content:"";position:absolute;top:-10px;width:34px;height:2px;left:calc(50% - 17px);background:#d6b0f8;border-radius:4px}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="gold" x2=".35" y2="1"><stop stop-color="#fffec6"/><stop offset=".4" stop-color="#ffdf44"/><stop offset="1" stop-color="#ff8c0b"/></linearGradient>
@@ -68,6 +79,25 @@ img.art{height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}.card sma
 <g transform="translate(150 112)"><path d="M-39-36L0-50 39-36V13Q39 38 0 54Q-39 38-39 13Z" fill="url(#metal)" stroke="#10193e" stroke-width="6"/><circle r="37" fill="#152064"/><use href="#star" transform="scale(.69)" fill="url(#gold)" stroke="#ffed92" stroke-width="4"/></g>
 <path d="M96 18Q99 36 114 37Q98 38 96 56Q94 39 77 37Q94 35 96 18M242 134Q244 148 257 149Q244 151 242 165Q240 151 227 149Q240 147 242 134" fill="white"/>
 </g></svg></template>
+<template id="neon-chest"><svg class="box" style="width:90%" viewBox="0 0 300 230" aria-hidden="true">
+<ellipse cx="150" cy="200" rx="89" ry="8" fill="#021918" opacity=".65"/>
+<g transform="rotate(-6 150 118)" stroke-linejoin="round">
+<path d="M39 77 70 45H216L258 72V160L229 189H67L39 165Z" fill="#102734" stroke="#071119" stroke-width="8"/>
+<path d="M39 77 70 45H216L258 72 224 92H67Z" fill="#37535e" stroke="#91e5de" stroke-width="3"/>
+<path d="m74 54 132 0 18 12-132 2Z" fill="#132b35"/><path d="m66 85 162 0-10 9H74Z" fill="#93ffde"/>
+<path d="M47 99H249V150L220 178H74L47 156Z" fill="#192e39" stroke="#407481" stroke-width="3"/>
+<path d="m47 114 39 0 15 13h98l15-13h35" fill="none" stroke="#41ffcd" stroke-width="5"/>
+<g fill="#759498"><path d="m53 142 10 0 22 24H75Zm17 0h10l21 24H91Zm140 24h11l20-24h-10Z"/></g>
+<path d="m130 88 40 0 17 22-12 39h-49l-12-39Z" fill="#07191d" stroke="#60f9d2" stroke-width="4"/>
+<path d="m155 96-20 25h13l-4 16 22-29h-13Z" fill="#91ffe1"/></g></svg></template><template id="royal-chest"><svg class="box" style="width:90%" viewBox="0 0 300 230" aria-hidden="true"><ellipse cx="150" cy="207" rx="86" ry="8" fill="#261205" opacity=".65"/>
+<g transform="rotate(-5 150 116)" stroke-linejoin="round"><path d="M48 107Q48 36 90 36H212Q249 39 249 107V166L232 193H68L48 172Z" fill="#562431" stroke="#382019" stroke-width="8"/>
+<path d="M51 100Q55 44 89 43H211Q240 49 245 100Z" fill="#8f3943" stroke="#f0bd68" stroke-width="5"/>
+<path d="M67 95Q75 55 100 53H198" fill="none" stroke="#ffdf9d" stroke-width="4"/>
+<path d="M60 118H238V165L225 182H75L60 165Z" fill="#421d29" stroke="#bf8845" stroke-width="4"/>
+<g fill="url(#gold)"><path d="M69 103Q72 51 98 38H112Q90 59 86 103ZM195 38H208Q231 57 235 103H218Q215 63 195 38Z"/><path d="M43 99H254V114H43ZM62 175H236L227 192H70Z"/></g>
+<path d="m150 76 32 19-7 39-25 15-25-15-7-39Z" fill="#2e1920" stroke="#ffda81" stroke-width="5"/>
+<path d="m131 99 11 6 8-14 8 14 11-6-5 21h-28Z" fill="url(#gold)"/>
+<path d="m85 145 20 10-20 9-17-9Zm130 0 17 10-17 9-20-9Z" fill="#e4b160"/></g></svg></template>
 <script>
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),coin='<svg class="coin" viewBox="-55 -55 110 110"><use href="#star" fill="url(#gold)" stroke="#ffe888" stroke-width="4"/></svg>';
 const gifts = [
@@ -342,7 +372,7 @@ async function refreshMarket() {
 }
 const cases=[
 ['Звёздный',100,'#e6bdff','#824bb8',[]],
-['Неоновый',250,'#ec77ff','#7231f6',[]],
+['Неоновый',250,'#73fbd3','#187c73',[]],
 ['Императорский',600,'#ffdc64','#e56019',[]]];
 const caseContents = [
   [0, 7, 2, 9, 10, 11, 12, 13, 24, 25, 26, 27, 28, 29, 30, 31],
@@ -397,10 +427,10 @@ const [name,price,a,b,w]=cases[c];
 const pool = gifts.map((gift,index)=>index).filter(index=>w[index]>0).sort((left,right)=>w[right]-w[left]);
 document.body.style.setProperty('--a',a);document.body.style.setProperty('--b',b);
 if(!page){
-main.innerHTML=`<div class="case-picker" aria-label="Выбор кейса">${casePicker()}</div><section class="hero"><div class="stage"><button class="arr" aria-label="Назад" onclick="switchCase(-1)">${icon('M15 6L9 12 15 18')}</button>
-${Array.from({length:28},(_,j)=>`<span class="spark" style="left:${(j*37+9)%98}%;top:${(j*53+3)%90}%;font-size:${j%4?6:17}px;opacity:${.35+j%6/10}">✦</span>`).join('')}
-${$('#chest').innerHTML}<button class="arr" aria-label="Вперёд" onclick="switchCase(1)">${icon('M9 6L15 12 9 18')}</button></div><h1>${name}</h1><div class="opening-controls">
-<div class="tabs">${[1,3,5].map(k=>`<button class="${n===k?'on':''}" onclick="n=${k};render()">×${k}</button>`).join('')}</div>
+main.innerHTML=`<div class="case-picker" aria-label="Выбор кейса">${casePicker()}</div><section class="hero" data-case="${c}"><div class="stage"><button class="arr" aria-label="Назад" onclick="switchCase(-1)">${icon('M15 6L9 12 15 18')}</button>
+${Array.from({length:12},(_,j)=>`<span class="spark" style="left:${(j*37+9)%98}%;top:${(j*53+3)%90}%;font-size:${j%4?6:17}px;opacity:${.35+j%6/10}">✦</span>`).join('')}
+${$(['#chest','#neon-chest','#royal-chest'][c]).innerHTML}<button class="arr" aria-label="Вперёд" onclick="switchCase(1)">${icon('M9 6L15 12 9 18')}</button></div><h1>${name}</h1><div class="opening-controls">
+<div class="tabs">${[1,3,5].map(k=>`<button aria-pressed="${n===k}" class="${n===k?'on':''}" onclick="n=${k};render()">×${k}</button>`).join('')}</div>
 <button class="cta" id="open" onclick="roll()">Открыть за ${coin} ${n*price}</button></div></section>
 <div class="row"><h2>Внутри кейса</h2><small>${pool.length} подарков</small></div><div class="grid">${pool.map(i=>card(i,w[i].toLocaleString('ru')+'%','info('+i+')')).join('')}</div>`;
 let x;$('.stage').ontouchstart=e=>x=e.touches[0].clientX;$('.stage').ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>55)switchCase(dx<0?1:-1)}
@@ -429,13 +459,17 @@ async function spinRewards(rewards) {
     const belt = track.firstElementChild;
     const winner = belt.children[winningSlot];
     const stop = track.clientWidth / 2 - winner.offsetLeft - winner.offsetWidth / 2;
-    return belt.animate([{transform:'translateX(0)'},{transform:`translateX(${stop}px)`}], {
+    const animation = belt.animate([{transform:'translateX(0)'},{transform:`translateX(${stop}px)`}], {
       duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 2350 + index * 180,
       easing:'cubic-bezier(.12,.63,.18,1)', fill:'forwards'
     });
+    animation.finished.then(() => winner.classList.add('landed'));
+    return animation;
   });
-  $('#skip-spin').onclick = () => animations.forEach(animation => animation.finish());
+  let skipped = false;
+  $('#skip-spin').onclick = () => { skipped = true; animations.forEach(animation => animation.finish()); };
   await Promise.all(animations.map(animation => animation.finished));
+  if (!skipped && !matchMedia('(prefers-reduced-motion: reduce)').matches) await new Promise(resolve => setTimeout(resolve, 380));
 }
 async function roll(){
 if(busy)return;
