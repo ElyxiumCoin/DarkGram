@@ -133,9 +133,9 @@ async function refreshMarket() {
   } catch { /* The bundled dated quote stays available offline. */ }
 }
 const cases=[
-['Звёздный',100,'#e6bdff','#824bb8',[30,24,18,12,8,4,2.5,1,.5]],
-['Неоновый',250,'#ec77ff','#7231f6',[8,11,15,22,19,12,7,4,2]],
-['Императорский',600,'#ffdc64','#e56019',[2,3,5,9,14,21,20,16,10]]];
+['Звёздный',100,'#e6bdff','#824bb8',[75,0,5,0,0,0,0,20,0]],
+['Неоновый',250,'#ec77ff','#7231f6',[0,5,0,70,0,0,25,0,0]],
+['Императорский',600,'#ffdc64','#e56019',[0,0,0,0,28,2,0,0,70]]];
 const value=[90,1090,240,450,580,5490,580,150,480],rarity=['Обычный','Редкий','Эпический','Легендарный'],tones=['#60c6ff','#ba8aff','#ff73b7','#ffca57'],rank=i=>i<3?0:i<5?1:i<7?2:3;
 const key='giftRush_v1';let s={cash:1500,items:[],seen:[],count:0,day:'',sound:true},local=true;
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)))}catch{local=false}
@@ -164,23 +164,25 @@ function switchCase(d){if(busy)return;c=(c+d+3)%3;n=1;render()}
 const today=()=>new Date().toDateString();
 function render(){
 wallet();$('nav').innerHTML=['Кейсы','Коллекция','Бонусы'].map((t,i)=>`<button class="${page===i?'on':''}" onclick="go(${i})">${icon(icons[i])}${t}</button>`).join('');
-const [name,price,a,b,w]=cases[c];document.body.style.setProperty('--a',a);document.body.style.setProperty('--b',b);
+const [name,price,a,b,w]=cases[c];
+const pool = gifts.map((gift,index)=>index).filter(index=>w[index]>0).sort((left,right)=>w[right]-w[left]);
+document.body.style.setProperty('--a',a);document.body.style.setProperty('--b',b);
 if(!page){
 main.innerHTML=`<div class="case-picker" aria-label="Выбор кейса">${casePicker()}</div><section class="hero"><div class="stage"><button class="arr" aria-label="Назад" onclick="switchCase(-1)">${icon('M15 6L9 12 15 18')}</button>
 ${Array.from({length:28},(_,j)=>`<span class="spark" style="left:${(j*37+9)%98}%;top:${(j*53+3)%90}%;font-size:${j%4?6:17}px;opacity:${.35+j%6/10}">✦</span>`).join('')}
 ${$('#chest').innerHTML}<button class="arr" aria-label="Вперёд" onclick="switchCase(1)">${icon('M9 6L15 12 9 18')}</button></div><h1>${name}</h1><div class="opening-controls">
 <div class="tabs">${[1,3,5].map(k=>`<button class="${n===k?'on':''}" onclick="n=${k};render()">×${k}</button>`).join('')}</div>
 <button class="cta" id="open" onclick="roll()">Открыть за ${coin} ${n*price}</button></div></section>
-<div class="row"><h2>Внутри кейса</h2><small>9 подарков</small></div><div class="grid">${names.map((_,i)=>8-i).map(i=>card(i,w[i].toLocaleString('ru')+'%','info('+i+')')).join('')}</div>`;
+<div class="row"><h2>Внутри кейса</h2><small>${pool.length} подарка</small></div><div class="grid">${pool.map(i=>card(i,w[i].toLocaleString('ru')+'%','info('+i+')')).join('')}</div>`;
 let x;$('.stage').ontouchstart=e=>x=e.touches[0].clientX;$('.stage').ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>55)switchCase(dx<0?1:-1)}
 }else if(page===1){
 main.innerHTML=`<h1>Коллекция</h1><div class="panel"><div class="row"><b>Найдено ${s.seen.length} из 9</b><small>Открыто кейсов · ${s.count}</small></div><div class="album-meter" aria-hidden="true">${names.map((_,i)=>`<i class="${s.seen.includes(i)?'found':''}"></i>`).join('')}</div></div><h2>Мои подарки · ${s.items.length}</h2><div class="grid">${s.items.slice().reverse().map(o=>card(o.i,'#'+o.id,'info('+o.i+','+o.id+')')).join('')}</div>`+(!s.items.length?'<p>Здесь появятся подарки из открытых кейсов.</p><button class="cta" onclick="go(0)">К кейсам</button>':'')
 }else main.innerHTML=`<h1>Бонусы</h1><section class="panel"><h2>Ежедневный подарок</h2><p>Забирайте 500 звёзд каждый день.</p><button class="cta" onclick="bonus(1)" ${s.day===today()?'disabled':''}>${s.day===today()?'Получено · до завтра':'Забрать '+coin+' 500'}</button></section><section class="panel"><h2>Запас звёзд</h2><p>Если осталось меньше 100 звёзд, пополните баланс бесплатно.</p><button class="cta" onclick="bonus(0)" ${s.cash>=100?'disabled':''}>Получить ${coin} 300</button></section><button class="panel row" style="width:100%" onclick="s.sound=!s.sound;save();render();beep(600)">Звук <span>${s.sound?'Включён':'Выключен'}</span></button>`;
-main.insertAdjacentHTML('beforeend','<div class="note">Минимум коллекции на Fragment, включая аукционы · <span data-date>'+marketDate+'</span>. Цены: <a href="https://atlannn.github.io/telegram-gifts-floor-price/">Telegram gifts floor prices, Baltic Assets</a> (CC BY 4.0). Игровой обмен фиксирован по 10 звёзд за GRAM на 2026-12-11. Все подарки и звёзды игровые, без вывода.<br>'+(local?'Прогресс хранится в этом браузере.':'Хранилище недоступно. Прогресс временный.')+'</div>')
+
 }
 function bonus(d){if(d?s.day===today():s.cash>=100)return;if(d)s.day=today();s.cash+=d?500:300;save();render();beep(880)}
 function show(html,style=''){modal.className=style;modal.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
-function info(i,id){const r=rank(i);modal.style.setProperty('--r',tones[r]);show(`<span class="rate">${rarity[r]}</span>${art(i)}<h2>${names[i]} ${id?'#'+id:''}</h2><p>${id?'Игровой подарок':'Шанс выпадения · '+cases[c][4][i].toLocaleString('ru')+'%'}<br>Минимум коллекции · <b data-market="${i}">${market(i)}</b><br><a href="https://t.me/nft/${gifts[i].slug}-1" target="_blank" rel="noopener">Посмотреть образец №1</a><br>Игровой обмен · ${coin} ${value[i]}</p>${id?'<button class="cta" onclick="sell(['+id+'])">Обменять на звёзды</button>':''}<button class="secondary" onclick="modal.close()">Закрыть</button>`,'win')}
+function info(i,id){const r=rank(i);modal.style.setProperty('--r',tones[r]);show(`<span class="rate">${rarity[r]}</span>${art(i)}<h2>${names[i]} ${id?'#'+id:''}</h2><p>${id?'Игровой подарок':'Шанс выпадения · '+cases[c][4][i].toLocaleString('ru')+'%'}<br>Минимум коллекции · <b data-market="${i}">${market(i)}</b><br><a href="https://t.me/nft/${gifts[i].slug}-1" target="_blank" rel="noopener">Посмотреть образец №1</a><br><small>Котировка от <span data-date>${marketDate}</span> · <a href="https://atlannn.github.io/telegram-gifts-floor-price/" target="_blank" rel="noopener">Baltic Assets</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small><br>Игровой обмен · ${coin} ${value[i]}</p>${id?'<button class="cta" onclick="sell(['+id+'])">Обменять на звёзды</button>':''}<button class="secondary" onclick="modal.close()">Закрыть</button>`,'win')}
 function sell(ids){s.items=s.items.filter(o=>{if(!ids.includes(o.id))return true;s.cash+=value[o.i];return false});save();modal.close();render();beep(720)}
 function pick(){let x=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*100;return cases[c][4].findIndex(w=>(x-=w)<0)}
 modal.oncancel=e=>{if(busy)e.preventDefault()};
