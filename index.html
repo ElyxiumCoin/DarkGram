@@ -19,7 +19,7 @@ nav{background:#131216fa;border-color:#332d36}nav button,.muted,small,.note,p{co
 nav .on svg{filter:drop-shadow(0 0 6px #c685fa55)}
 .win{background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--r) 20%,#211c25),#19171c 70%)}
 button:focus-visible{outline:2px solid #efceff;outline-offset:2px}
-</style>
+img.art{height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}.card small{display:block;margin-top:4px;font-size:11px}a{color:#dabaff}</style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="gold" x2=".35" y2="1"><stop stop-color="#fffec6"/><stop offset=".4" stop-color="#ffdf44"/><stop offset="1" stop-color="#ff8c0b"/></linearGradient>
 <path id="star" d="M0-46Q5-46 8-39L18-18 41-15Q54-13 45-3L27 14 31 37Q33 49 21 44L0 33 -21 44Q-33 49-31 37L-27 14 -45-3Q-54-13-41-15L-18-18-8-39Q-5-46 0-46"/>
@@ -46,25 +46,82 @@ button:focus-visible{outline:2px solid #efceff;outline-offset:2px}
 </g></svg></template>
 <script>
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),coin='<svg class="coin" viewBox="-55 -55 110 110"><use href="#star" fill="url(#gold)" stroke="#ffe888" stroke-width="4"/></svg>';
-const shapes=[
-'<path d="M50 87C-29 42 28-3 50 30C72-3 129 42 50 87Z"/><path d="M23 41Q25 28 36 30" stroke="white" fill="none" stroke-width="6"/>',
-'<path d="M12 36L30 16H70L88 36 50 85Z"/><path d="M12 36H88M30 16L38 36 50 85 62 36 70 16M38 36L50 16 62 36" stroke="#fff9" stroke-width="3" fill="none"/>',
-'<path d="M39 80L45 48 55 48 61 80Z" fill="url(#gold)"/><ellipse cx="50" cy="39" rx="33" ry="31"/><rect x="20" y="74" width="60" height="14" rx="6" fill="url(#gold)"/><path d="M26 36Q28 24 39 21" stroke="white" stroke-width="6" fill="none"/><use href="#star" transform="translate(56 41) scale(.32)" fill="#fff7c5"/>',
-'<path d="M20 72L11 27 35 45 50 15 65 45 89 27 80 72Z"/><rect x="19" y="69" width="62" height="13" rx="5"/><path d="M50 40L60 53 50 64 40 53Z" fill="#ff457a"/><g fill="url(#gold)"><circle cx="11" cy="26" r="7"/><circle cx="89" cy="26" r="7"/><circle cx="50" cy="15" r="7"/></g>',
-'<circle cx="50" cy="57" r="27" stroke="url(#gold)" fill="none" stroke-width="12"/><path d="M23 25L35 12H65L77 25 50 52Z"/><path d="M23 25H77M35 12L50 52 65 12" stroke="#fffa" fill="none"/>',
-'<path d="M16 56Q14 14 53 14Q89 14 86 58L57 70Z"/><path d="M16 53Q44 44 68 61Q38 84 6 71Q0 65 16 53Z"/><use href="#star" transform="translate(43 34) scale(.29)" fill="white"/>',
-'<path d="M15 63Q25 85 65 77T85 43L76 12 57 28H40L20 12Z"/><ellipse cx="35" cy="51" rx="5" ry="7" fill="#16172a"/><ellipse cx="65" cy="51" rx="5" ry="7" fill="#16172a"/><path d="M41 61Q46 67 50 61Q54 67 59 61" fill="none" stroke="#301436"/>',
-'<path d="M28 78Q23 57 44 50L55 28 74 13 68 37Q87 52 68 78Z"/><ellipse cx="39" cy="61" rx="28" ry="20"/><path d="M45 36L28 10Q51 7 57 27" /><circle cx="32" cy="55" r="5" fill="#281939"/><circle cx="28" cy="68" r="3" fill="#281939"/>',
-'<circle cx="50" cy="65" r="22"/><circle cx="24" cy="25" r="14"/><circle cx="76" cy="25" r="14"/><circle cx="50" cy="39" r="30"/><circle cx="28" cy="79" r="12"/><circle cx="72" cy="79" r="12"/><ellipse cx="50" cy="48" rx="15" ry="11" fill="#ffebc6"/><g fill="#34212a"><circle cx="37" cy="35" r="4"/><circle cx="63" cy="35" r="4"/><ellipse cx="50" cy="45" rx="6" ry="4"/></g>'
+const gifts = [
+  {
+    "name": "Cookie Heart",
+    "slug": "cookieheart",
+    "price": 9
+  },
+  {
+    "name": "Ion Gem",
+    "slug": "iongem",
+    "price": 109
+  },
+  {
+    "name": "Crystal Ball",
+    "slug": "crystalball",
+    "price": 24
+  },
+  {
+    "name": "Eternal Rose",
+    "slug": "eternalrose",
+    "price": 45
+  },
+  {
+    "name": "Diamond Ring",
+    "slug": "diamondring",
+    "price": 58
+  },
+  {
+    "name": "Durov’s Cap",
+    "slug": "durovscap",
+    "price": 549
+  },
+  {
+    "name": "Neko Helmet",
+    "slug": "nekohelmet",
+    "price": 58
+  },
+  {
+    "name": "Jelly Bunny",
+    "slug": "jellybunny",
+    "price": 15
+  },
+  {
+    "name": "Toy Bear",
+    "slug": "toybear",
+    "price": 48
+  }
 ];
-const names=["Heart Candy","Precious Gem","Crystal Ball","Royal Crown","Diamond Ring","Durov’s Cap","Neko Helmet","Eternal Horse","Toy Bear"];
-const colors=['#ff3472','#099cfe','#9647ef','#ffa20d','#16c8dd','#5761ed','#fa639e','#ac73ff','#de8548'];
-let artId=0;function art(i){const gid=++artId;return `<svg class="art" viewBox="0 0 100 100"><defs><linearGradient id="g${gid}" x2=".26" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="${colors[i]}"/><stop offset="1" stop-color="color-mix(in srgb,${colors[i]} 56%,#24003f)"/></linearGradient></defs><g transform="rotate(-10 50 50)" stroke-linecap="round" stroke-linejoin="round" stroke="#100b383b" stroke-width="3" fill="url(#g${gid})">${shapes[i]}</g><path fill="white" d="M81 7Q83 18 92 19Q82 20 81 30Q80 20 70 19Q80 18 81 7"/></svg>`}
+const names = gifts.map(gift => gift.name);
+let marketDate = "2026-12-11";
+function art(i) {
+  const gift = gifts[i];
+  return `<img class="art" width="116" height="116" src="https://nft.fragment.com/gift/${gift.slug}-1.medium.jpg" alt="${gift.name}">`;
+}
+function market(i) {
+  return Number.isFinite(gifts[i].price) ? gifts[i].price.toLocaleString('ru') + ' GRAM' : 'Нет котировки';
+}
+async function refreshMarket() {
+  try {
+    const response = await fetch('https://atlannn.github.io/telegram-gifts-floor-price/api/v1/latest.json');
+    if (!response.ok) return;
+    const data = await response.json();
+    if (data.unit !== 'GRAM' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date) || data.date < marketDate || !data.floors) return;
+    for (const gift of gifts) {
+      const floor = data.floors[gift.slug]?.floor_gram;
+      gift.price = Number.isFinite(floor) && floor > 0 ? floor : null;
+    }
+    marketDate = data.date;
+    document.querySelectorAll('[data-market]').forEach(el => el.textContent = market(Number(el.dataset.market)));
+    document.querySelectorAll('[data-date]').forEach(el => el.textContent = marketDate);
+  } catch { /* The bundled dated quote stays available offline. */ }
+}
 const cases=[
 ['Звёздный',100,'#e6bdff','#824bb8',[30,24,18,12,8,4,2.5,1,.5]],
 ['Неоновый',250,'#ec77ff','#7231f6',[8,11,15,22,19,12,7,4,2]],
 ['Императорский',600,'#ffdc64','#e56019',[2,3,5,9,14,21,20,16,10]]];
-const value=[25,45,70,110,160,250,400,700,1500],rarity=['Обычный','Редкий','Эпический','Легендарный'],tones=['#60c6ff','#ba8aff','#ff73b7','#ffca57'],rank=i=>i<3?0:i<5?1:i<7?2:3;
+const value=[90,1090,240,450,580,5490,580,150,480],rarity=['Обычный','Редкий','Эпический','Легендарный'],tones=['#60c6ff','#ba8aff','#ff73b7','#ffca57'],rank=i=>i<3?0:i<5?1:i<7?2:3;
 const key='giftRush_v1';let s={cash:1500,items:[],seen:[],count:0,day:'',sound:true},local=true;
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)))}catch{local=false}
 let page=0,c=0,n=1,busy=false,ctx;
@@ -73,7 +130,7 @@ function wallet(){$('#wallet').innerHTML=coin+s.cash.toLocaleString('ru')+'<span
 function beep(f){if(!s.sound)return;try{ctx??=new AudioContext();let a=ctx.createOscillator(),g=ctx.createGain();a.frequency.value=f;g.gain.value=.045;g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.13);a.connect(g).connect(ctx.destination);a.start();a.stop(ctx.currentTime+.14)}catch{}}
 const icons=['M3 10H21V6H3ZM5 10V21H19V10M12 6V21M12 6C1 6 9-4 12 6C23 6 15-4 12 6','M3 4H10V11H3ZM14 4H21V11H14ZM3 15H10V21H3ZM14 15H21V21H14Z','M3 12A9 9 0 1 1 21 12A9 9 0 1 1 3 12M12 7V17M7 12H17'];
 const icon=d=>`<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
-function card(i,label,action){return `<button class="card" style="--r:${tones[rank(i)]}" onclick="${action}">${art(i)}${names[i]}<span class="rate">${label}</span></button>`}
+function card(i,label,action){return `<button class="card" style="--r:${tones[rank(i)]}" onclick="${action}">${art(i)}${names[i]}<span class="rate">${label}</span><small data-market="${i}">${market(i)}</small></button>`}
 function go(p){if(busy)return;page=p;render();scrollTo(0,0)}
 function switchCase(d){if(busy)return;c=(c+d+3)%3;n=1;render()}
 const today=()=>new Date().toDateString();
@@ -91,11 +148,11 @@ let x;$('.stage').ontouchstart=e=>x=e.touches[0].clientX;$('.stage').ontouchend=
 }else if(page===1){
 main.innerHTML=`<h1>Коллекция</h1><div class="panel row"><b>Найдено ${s.seen.length} из 9</b><small>Открыто кейсов · ${s.count}</small></div><h2>Мои подарки · ${s.items.length}</h2><div class="grid">${s.items.slice().reverse().map(o=>card(o.i,'#'+o.id,'info('+o.i+','+o.id+')')).join('')}</div>`+(!s.items.length?'<p>Здесь появятся подарки из открытых кейсов.</p><button class="cta" onclick="go(0)">К кейсам</button>':'')
 }else main.innerHTML=`<h1>Бонусы</h1><section class="panel"><h2>Ежедневный подарок</h2><p>Забирайте 500 звёзд каждый день.</p><button class="cta" onclick="bonus(1)" ${s.day===today()?'disabled':''}>${s.day===today()?'Получено · до завтра':'Забрать '+coin+' 500'}</button></section><section class="panel"><h2>Запас звёзд</h2><p>Если осталось меньше 100 звёзд, пополните баланс бесплатно.</p><button class="cta" onclick="bonus(0)" ${s.cash>=100?'disabled':''}>Получить ${coin} 300</button></section><button class="panel row" style="width:100%" onclick="s.sound=!s.sound;save();render();beep(600)">Звук <span>${s.sound?'Включён':'Выключен'}</span></button>`;
-main.insertAdjacentHTML('beforeend','<div class="note">Симулятор NFT-подарков Telegram. Все подарки и звёзды игровые, без вывода.<br>'+(local?'Прогресс хранится в этом браузере.':'Хранилище недоступно. Прогресс временный.')+'</div>')
+main.insertAdjacentHTML('beforeend','<div class="note">Минимум коллекции на Fragment, включая аукционы · <span data-date>'+marketDate+'</span>. Цены: <a href="https://atlannn.github.io/telegram-gifts-floor-price/">Telegram gifts floor prices, Baltic Assets</a> (CC BY 4.0). Игровой обмен фиксирован по 10 звёзд за GRAM на 2026-12-11. Все подарки и звёзды игровые, без вывода.<br>'+(local?'Прогресс хранится в этом браузере.':'Хранилище недоступно. Прогресс временный.')+'</div>')
 }
 function bonus(d){if(d?s.day===today():s.cash>=100)return;if(d)s.day=today();s.cash+=d?500:300;save();render();beep(880)}
 function show(html,style=''){modal.className=style;modal.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
-function info(i,id){const r=rank(i);modal.style.setProperty('--r',tones[r]);show(`<span class="rate">${rarity[r]}</span>${art(i)}<h2>${names[i]} ${id?'#'+id:''}</h2><p>${id?'Игровой подарок':'Шанс выпадения · '+cases[c][4][i].toLocaleString('ru')+'%'}<br>Обмен · ${coin} ${value[i]}</p>${id?'<button class="cta" onclick="sell(['+id+'])">Обменять на звёзды</button>':''}<button class="secondary" onclick="modal.close()">Закрыть</button>`,'win')}
+function info(i,id){const r=rank(i);modal.style.setProperty('--r',tones[r]);show(`<span class="rate">${rarity[r]}</span>${art(i)}<h2>${names[i]} ${id?'#'+id:''}</h2><p>${id?'Игровой подарок':'Шанс выпадения · '+cases[c][4][i].toLocaleString('ru')+'%'}<br>Минимум коллекции · <b data-market="${i}">${market(i)}</b><br><a href="https://t.me/nft/${gifts[i].slug}-1" target="_blank" rel="noopener">Посмотреть образец №1</a><br>Игровой обмен · ${coin} ${value[i]}</p>${id?'<button class="cta" onclick="sell(['+id+'])">Обменять на звёзды</button>':''}<button class="secondary" onclick="modal.close()">Закрыть</button>`,'win')}
 function sell(ids){s.items=s.items.filter(o=>{if(!ids.includes(o.id))return true;s.cash+=value[o.i];return false});save();modal.close();render();beep(720)}
 function pick(){let x=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*100;return cases[c][4].findIndex(w=>(x-=w)<0)}
 modal.oncancel=e=>{if(busy)e.preventDefault()};
@@ -113,4 +170,5 @@ const i=won[0].i;modal.style.setProperty('--r',tones[rank(i)]);
 show(`<h2>${won.length===1?'Ваш подарок':'Ваши подарки'}</h2>${won.length===1?art(i)+'<h2>'+names[i]+' #'+won[0].id+'</h2><span class="rate">'+rarity[rank(i)]+'</span>':'<div class="grid">'+won.map(o=>card(o.i,'#'+o.id,'')).join('')+'</div>'}<p>Добавлено в коллекцию</p><button class="cta" onclick="modal.close()">Оставить</button><button class="secondary" onclick="sell([${won.map(o=>o.id)}])">Обменять ${won.length>1?'всё ':''}на ${coin} ${won.reduce((a,o)=>a+value[o.i],0)}</button>`,'win')
 }
 render()
+refreshMarket()
 </script></html>
