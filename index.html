@@ -107,6 +107,19 @@ dialog .rate{letter-spacing:.06em}.reels .track:after{border-color:var(--a);box-
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.collectible:hover{transform:translateY(-3px);border-color:var(--r)}}
 @media(max-width:560px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:23px 23px 0 0;padding:20px 16px max(20px,env(safe-area-inset-bottom))}dialog:before{content:"";display:block;width:36px;height:4px;margin:-7px auto 14px;border-radius:3px;background:#665d6e}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px}
+.section-head h1,.section-head h2{margin:0}.reward-link{display:inline-flex;gap:7px;align-items:center;border:1px solid #53455d;color:#eed9ff;border-radius:20px;padding:6px 10px;font-size:13px}.reward-link b{background:#ddbcf8;color:#26182c;border-radius:100px;min-width:19px;line-height:19px}
+.free-card{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(94px,35%) 1fr;gap:8px 12px;background:linear-gradient(115deg,color-mix(in srgb,var(--b) 32%,#18151c),#17151b 75%);border:1px solid color-mix(in srgb,var(--a) 32%,#222);border-radius:20px;padding:12px;margin:10px 0}
+.free-art{position:relative;display:grid;place-items:center;background:radial-gradient(ellipse,color-mix(in srgb,var(--a) 18%,transparent),transparent 75%);min-height:88px}
+.free-art .box{height:100%;width:100%!important;max-width:100%;animation:none}
+.free-copy{align-self:center}.free-copy small{font-size:12px;color:#c6bbce}.free-copy h2{margin:4px 0;font-size:clamp(19px,5.3vw,26px);letter-spacing:-.055em}
+.contents{color:var(--a);font-size:13px;min-height:32px}.free-open{grid-column:1/-1;border-radius:11px;min-height:42px;background:var(--a);color:#1d1520}
+.free-open:disabled{background:#2c2832;color:#baafc2;opacity:1}
+main>h1,.section-head>h1{font-size:clamp(29px,8vw,40px);line-height:1.08;letter-spacing:-.06em}
+.case-picker{gap:6px}.case-picker button{border-radius:14px;padding-block:12px}.album-summary,.level-panel{background:radial-gradient(ellipse at top right,#54395f,transparent 64%),#201c26}
+.collectible{box-shadow:inset 0 -2px color-mix(in srgb,var(--r) 35%,transparent),0 3px 10px #0003}
+.stats>div:first-child{background:linear-gradient(145deg,#52375e,#251e2e);border-color:#695073}.stats strong{letter-spacing:-.06em}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="gold" x2=".35" y2="1"><stop stop-color="#fffec6"/><stop offset=".4" stop-color="#ffdf44"/><stop offset="1" stop-color="#ff8c0b"/></linearGradient>
@@ -509,12 +522,12 @@ function go(p){if(busy)return;const direction=Math.sign(p-page);page=p;render();
 function switchCase(d){if(busy)return;c=(c+d+3)%3;n=1;render();enterSurface($('.hero'),12*Math.sign(d))}
 const today=()=>new Date().toDateString();
 function render(){
-wallet();$('nav').innerHTML=['Кейсы','Коллекция','Бонусы','Профиль'].map((t,i)=>`<button class="${page===i?'on':''}" onclick="go(${i})">${icon(icons[i] || "M12 2L20 6V12Q20 17 12 22Q4 17 4 12V6ZM8 12L11 15 16 9")}${t}</button>`).join('');
+wallet();$('nav').innerHTML=['Кейсы','Коллекция','Награды','Профиль'].map((t,i)=>`<button class="${page===i?'on':''}" onclick="go(${i})">${icon(icons[i] || "M12 2L20 6V12Q20 17 12 22Q4 17 4 12V6ZM8 12L11 15 16 9")}${t}</button>`).join('');
 const [name,price,a,b,w]=cases[c];
 const pool = gifts.map((gift,index)=>index).filter(index=>w[index]>0).sort((left,right)=>w[right]-w[left]);
 document.body.style.setProperty('--a',a);document.body.style.setProperty('--b',b);
 if(!page){
-main.innerHTML=`<div class="case-picker" aria-label="Выбор кейса">${casePicker()}</div><section class="hero" data-case="${c}"><div class="hero-title"><h1>${name}</h1><span>+${xpPerCase[c]*n} XP</span></div><div class="stage"><button class="arr" aria-label="Назад" onclick="switchCase(-1)">${icon('M15 6L9 12 15 18')}</button>
+main.innerHTML=`<div class="section-head"><h1>Кейсы</h1><button class="reward-link" onclick="go(2)">Награды <b>${freeSchedules.filter((_,i)=>available(i)).length}</b></button></div><div class="case-picker" aria-label="Выбор кейса">${casePicker()}</div><section class="hero" data-case="${c}"><div class="hero-title"><h1>${name}</h1><span>+${xpPerCase[c]*n} XP</span></div><div class="stage"><button class="arr" aria-label="Назад" onclick="switchCase(-1)">${icon('M15 6L9 12 15 18')}</button>
 ${Array.from({length:12},(_,j)=>`<span class="spark" style="left:${(j*37+9)%98}%;top:${(j*53+3)%90}%;font-size:${j%4?6:17}px;opacity:${.35+j%6/10}">✦</span>`).join('')}
 ${$(['#chest','#neon-chest','#royal-chest'][c]).innerHTML}<button class="arr" aria-label="Вперёд" onclick="switchCase(1)">${icon('M9 6L15 12 9 18')}</button></div><div class="opening-controls">
 <div class="tabs">${[1,3,5].map(k=>`<button aria-pressed="${n===k}" class="${n===k?'on':''}" onclick="if(!busy){n=${k};render()}">×${k}</button>`).join('')}</div>
@@ -524,20 +537,20 @@ let x;$('.stage').ontouchstart=e=>x=e.touches[0].clientX;$('.stage').ontouchend=
 }else if(page===1){
 main.innerHTML=`<h1>Коллекция</h1><div class="panel album-summary"><div class="row"><b>Найдено ${s.seen.length} из ${gifts.length}</b><small>Открыто кейсов · ${s.count}</small></div><div class="album-meter" aria-hidden="true">${names.map((_,i)=>`<i class="${s.seen.includes(i)?'found':''}"></i>`).join('')}</div></div><h2>Мои подарки · ${s.items.length}</h2><div class="grid">${s.items.slice().reverse().map(o=>card(o.i,'#'+o.id,'info('+o.i+','+o.id+')')).join('')}</div>`+(!s.items.length?'<p>Здесь появятся подарки из открытых кейсов.</p><button class="cta" onclick="go(0)">К кейсам</button>':'')
 }else if(page===3) main.innerHTML=profile();
-else main.innerHTML=`<h1>Бонусы</h1><section class="panel bonus-panel daily"><h2>Ежедневный подарок</h2><p>Забирайте 500 звёзд каждый день.</p><button class="cta" onclick="bonus(1)" ${s.day===today()?'disabled':''}>${s.day===today()?'Получено · до завтра':'Забрать '+coin+' 500'}</button></section><section class="panel bonus-panel reserve"><h2>Запас звёзд</h2><p>Если осталось меньше 100 звёзд, пополните баланс бесплатно.</p><button class="cta" onclick="bonus(0)" ${s.cash>=100?'disabled':''}>Получить ${coin} 300</button></section><button class="panel row" style="width:100%" onclick="s.sound=!s.sound;save();render();beep(600)">Звук <span>${s.sound?'Включён':'Выключен'}</span></button>`;
+else main.innerHTML=`<h1>Награды</h1>${freeShowcase()}<h2>Игровые звёзды</h2><section class="panel bonus-panel daily"><h2>Ежедневный подарок</h2><p>Забирайте 500 звёзд каждый день.</p><button class="cta" onclick="bonus(1)" ${s.day===today()?'disabled':''}>${s.day===today()?'Получено · до завтра':'Забрать '+coin+' 500'}</button></section><section class="panel bonus-panel reserve"><h2>Запас звёзд</h2><p>Если осталось меньше 100 звёзд, пополните баланс бесплатно.</p><button class="cta" onclick="bonus(0)" ${s.cash>=100?'disabled':''}>Получить ${coin} 300</button></section><button class="panel row" style="width:100%" onclick="s.sound=!s.sound;save();render();beep(600)">Звук <span>${s.sound?'Включён':'Выключен'}</span></button>`;
 
 }
 function bonus(d){if(d?s.day===today():s.cash>=100)return;if(d)s.day=today();s.cash+=d?500:300;save();render();beep(880);feedback("Получено "+(d?500:300)+" звёзд")}
 function show(html,style=''){modal.className=style;modal.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0;enterSurface(modal)}
 function info(i,id){const r=rank(i);modal.style.setProperty('--r',tones[r]);show(`<span class="rate">${rarity[r]}</span>${art(i)}<h2>${names[i]} ${id?'#'+id:''}</h2><p>${id?'Игровой подарок':'Шанс выпадения · <span data-odds="'+i+'">'+cases[c][4][i].toLocaleString('ru')+'%</span>'}<br>Минимум коллекции · <b data-market="${i}">${market(i)}</b><br><a href="https://t.me/nft/${gifts[i].slug}-1" target="_blank" rel="noopener">Посмотреть образец №1</a><br><small>Котировка от <span data-date>${marketDate}</span> · <a href="https://atlannn.github.io/telegram-gifts-floor-price/" target="_blank" rel="noopener">Baltic Assets</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small><br>Игровой обмен · ${coin} ${value[i]}</p>${id?'<button class="cta" onclick="sell(['+id+'])">Обменять на звёзды</button>':''}<button class="secondary" onclick="modal.close()">Закрыть</button>`,'win')}
 function sell(ids){s.items=s.items.filter(o=>{if(!ids.includes(o.id))return true;s.cash+=value[o.i];return false});save();modal.close();render();beep(720)}
-function pick(){let x=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*100;return cases[c][4].findIndex(w=>(x-=w)<0)}
+function pick(caseIndex=c){let x=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*100;return cases[caseIndex][4].findIndex(w=>(x-=w)<0)}
 modal.oncancel=e=>{if(busy)e.preventDefault()};
-async function spinRewards(rewards) {
+async function spinRewards(rewards, caseIndex=c) {
   const winningSlot = 17;
   const rows = rewards.map((reward, row) => {
     const tiles = Array.from({length: winningSlot + 6}, (_, index) => {
-      const gift = index === winningSlot ? reward.i : pick();
+      const gift = index === winningSlot ? reward.i : pick(caseIndex);
       return '<div class="tile">' + art(gift) + '</div>';
     });
     return `<div class="track" aria-label="Рулетка ${row + 1}"><div class="belt">${tiles.join('')}</div></div>`;
@@ -559,15 +572,51 @@ async function spinRewards(rewards) {
   await Promise.all(animations.map(animation => animation.finished));
   if (!skipped && !matchMedia('(prefers-reduced-motion: reduce)').matches) await new Promise(resolve => setTimeout(resolve, 380));
 }
-async function roll(){
+const freeSchedules = [
+  ['Ежедневный','Каждый день'],
+  ['Еженедельный','Каждый понедельник'],
+  ['Ежемесячный','Первого числа']
+];
+const kyivCalendar = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'});
+function freePeriod(index, now=new Date()) {
+  const parts = Object.fromEntries(kyivCalendar.formatToParts(now).map(part=>[part.type,part.value]));
+  const start = new Date(Date.UTC(+parts.year,+parts.month-1,+parts.day));
+  if(index===1) start.setUTCDate(start.getUTCDate()-(start.getUTCDay()+6)%7);
+  if(index===2) start.setUTCDate(1);
+  const key = start.toISOString().slice(0,10);
+  if(index===2) start.setUTCMonth(start.getUTCMonth()+1);
+  else start.setUTCDate(start.getUTCDate()+(index===1?7:1));
+  return {key,next:start.toLocaleDateString('ru',{day:'numeric',month:'long',timeZone:'UTC'})};
+}
+function available(index) {return s.freeClaims?.[index] !== freePeriod(index).key}
+function freeShowcase() {
+  return `<div class="section-head"><h2>Бесплатные сундуки</h2><small>По Киеву</small></div>`+freeSchedules.map(([name,schedule],index)=>{
+    const ready=available(index);
+    const template=['#chest','#neon-chest','#royal-chest'][index];
+    return `<article class="free-card" style="--a:${cases[index][2]};--b:${cases[index][3]}">
+      <div class="free-art" aria-hidden="true">${$(template).innerHTML}</div><div class="free-copy"><small>${schedule} · 00:00</small>
+      <h2>${name}</h2><button class="contents" onclick="freeContents(${index})">Состав и шансы ›</button></div>
+      <button class="free-open" onclick="roll(${index})" ${ready?'':'disabled'}>${ready?'Открыть бесплатно':'Снова '+freePeriod(index).next}</button></article>`;
+  }).join('');
+}
+function freeContents(index) {
+  const odds=cases[index][4];
+  show(`<h2>${freeSchedules[index][0]} сундук</h2><div class="grid">${caseContents[index].slice().sort((a,b)=>odds[b]-odds[a]).map(i=>card(i,odds[i].toLocaleString('ru')+'%','')).join('')}</div><button class="secondary" onclick="modal.close()">Закрыть</button>`);
+}
+async function roll(freeIndex=null){
 if(busy)return;
-let cost=cases[c][1]*n;
+const free = freeIndex !== null;
+if(free && (!Number.isInteger(freeIndex) || !freeSchedules[freeIndex] || !available(freeIndex))) return;
+const caseIndex=free ? freeIndex : c;
+const quantity=free ? 1 : n;
+let cost=free ? 0 : cases[caseIndex][1]*quantity;
 if(s.cash<cost)return show(`<h2>Не хватает ${coin} ${cost-s.cash}</h2><p>Обменяйте подарки на звёзды или проверьте доступные бонусы.</p><button class="cta" onclick="modal.close();go(2)">Бонусы</button><button class="secondary" onclick="modal.close()">Закрыть</button>`);
 busy=true;
 const previousLevel = levelProgress().level;
-const gained = xpPerCase[c] * n;
+const gained = xpPerCase[caseIndex] * quantity;
+if(free){s.freeClaims ??= {};s.freeClaims[freeIndex]=freePeriod(freeIndex).key;}
 s.xp += gained;
-s.cash-=cost;let won=Array.from({length:n},()=>({id:++s.count,i:pick()}));s.items.push(...won);s.seen=[...new Set([...s.seen,...won.map(o=>o.i)])];save();beep(340);
+s.cash-=cost;let won=Array.from({length:quantity},()=>({id:++s.count,i:pick(caseIndex)}));s.items.push(...won);s.seen=[...new Set([...s.seen,...won.map(o=>o.i)])];save();beep(340);
 const chest = $('.stage .box');
 if (chest?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   await chest.animate([
@@ -576,10 +625,19 @@ if (chest?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     {transform:'scale(1.04)',filter:'brightness(1.18)'}
   ], {duration:230,easing:'ease-out'}).finished;
 }
-await spinRewards(won);busy=false;beep(730);setTimeout(()=>beep(980),120);
+await spinRewards(won,caseIndex);busy=false;if(free)render();beep(730);setTimeout(()=>beep(980),120);
 const i=won[0].i;modal.style.setProperty('--r',tones[rank(i)]);
 show(`<h2>${won.length===1?'Ваш подарок':'Ваши подарки'}</h2>${won.length===1?art(i)+'<h2>'+names[i]+' #'+won[0].id+'</h2><span class="rate">'+rarity[rank(i)]+'</span><p class="win-price">Минимум коллекции · <b data-market="'+i+'">'+market(i)+'</b></p>':'<div class="grid">'+won.map(o=>card(o.i,'#'+o.id,'')).join('')+'</div>'}<div class="earned-xp ${levelProgress().level > previousLevel ? 'level-up' : ''}"><b>+${gained} XP</b><span>${levelProgress().level > previousLevel ? "Новый уровень · " + levelProgress().level : "Уровень " + levelProgress().level}</span></div><button class="cta" onclick="modal.close()">Продолжить</button><button class="secondary" onclick="sell([${won.map(o=>o.id)}])">Обменять ${won.length>1?'всё ':''}на ${coin} ${won.reduce((a,o)=>a+value[o.i],0)}</button>`,'win')
 }
 render()
+let lastCalendarDay = freePeriod(0).key;
+function refreshCalendar() {
+  const current = freePeriod(0).key;
+  if(current !== lastCalendarDay && !busy) {lastCalendarDay=current;render();}
+}
+if(typeof window!=='undefined') {
+  window.addEventListener('focus',refreshCalendar);
+  window.setInterval(refreshCalendar,15000);
+}
 refreshMarket()
 </script></html>
