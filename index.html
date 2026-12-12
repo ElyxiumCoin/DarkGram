@@ -34,6 +34,15 @@ img.art{height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}.card sma
 .album-meter{display:flex;gap:4px;margin-top:14px}.album-meter i{flex:1;height:6px;border-radius:4px;background:#38323c}.album-meter .found{background:#d8b0ef}
 .win-price{margin:10px 0}.win>.art{border-radius:18px;margin:12px auto}.win .collectible .art{animation:none}.win-price b{color:#eee4f2}
 @media(max-width:365px){.opening-controls{flex-direction:column}.opening-controls .cta{flex:auto}.case-picker{gap:4px}.case-picker button{padding:8px 4px}}
+
+.reels{--tile-size:100px;display:grid;gap:6px}
+.reels.compact{--tile-size:clamp(40px,10vh,72px)}
+.reels .track{padding:4px 0;border-radius:10px;background:#111017}
+.reels .belt{position:relative;gap:6px}
+.tile{flex:0 0 var(--tile-size);width:var(--tile-size)}
+.tile .art{width:100%;height:var(--tile-size);margin:0;object-fit:cover}
+.track:after{pointer-events:none}
+.album-meter{display:grid;grid-template-columns:repeat(16,1fr)}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="gold" x2=".35" y2="1"><stop stop-color="#fffec6"/><stop offset=".4" stop-color="#ffdf44"/><stop offset="1" stop-color="#ff8c0b"/></linearGradient>
@@ -181,6 +190,126 @@ const gifts = [
     "name": "Swiss Watch",
     "slug": "swisswatch",
     "price": 85
+  },
+  {
+    "name": "Ginger Cookie",
+    "slug": "gingercookie",
+    "price": 9
+  },
+  {
+    "name": "Ice Cream",
+    "slug": "icecream",
+    "price": 8
+  },
+  {
+    "name": "Homemade Cake",
+    "slug": "homemadecake",
+    "price": 9
+  },
+  {
+    "name": "Easter Egg",
+    "slug": "easteregg",
+    "price": 8
+  },
+  {
+    "name": "Berry Box",
+    "slug": "berrybox",
+    "price": 15
+  },
+  {
+    "name": "Pet Snake",
+    "slug": "petsnake",
+    "price": 8
+  },
+  {
+    "name": "Lol Pop",
+    "slug": "lolpop",
+    "price": 8
+  },
+  {
+    "name": "Lunar Snake",
+    "slug": "lunarsnake",
+    "price": 8
+  },
+  {
+    "name": "Love Potion",
+    "slug": "lovepotion",
+    "price": 25
+  },
+  {
+    "name": "Hypno Lollipop",
+    "slug": "hypnolollipop",
+    "price": 8
+  },
+  {
+    "name": "Moon Pendant",
+    "slug": "moonpendant",
+    "price": 10
+  },
+  {
+    "name": "Flying Broom",
+    "slug": "flyingbroom",
+    "price": 19
+  },
+  {
+    "name": "Skull Flower",
+    "slug": "skullflower",
+    "price": 17
+  },
+  {
+    "name": "Evil Eye",
+    "slug": "evileye",
+    "price": 14
+  },
+  {
+    "name": "Stellar Rocket",
+    "slug": "stellarrocket",
+    "price": 8
+  },
+  {
+    "name": "Spy Agaric",
+    "slug": "spyagaric",
+    "price": 11
+  },
+  {
+    "name": "Heroic Helmet",
+    "slug": "heroichelmet",
+    "price": 260
+  },
+  {
+    "name": "Mini Oscar",
+    "slug": "minioscar",
+    "price": 121
+  },
+  {
+    "name": "Mighty Arm",
+    "slug": "mightyarm",
+    "price": 184
+  },
+  {
+    "name": "Durov’s Glasses",
+    "slug": "durovsglasses",
+    "price": 255
+  },
+  {
+    "name": "Perfume Bottle",
+    "slug": "perfumebottle",
+    "price": 140
+  },
+  {
+    "name": "Nail Bracelet",
+    "slug": "nailbracelet",
+    "price": 170
+  },
+  {
+    "name": "Scared Cat",
+    "slug": "scaredcat",
+    "price": 323
+  },
+  {
+    "name": "Gem Signet",
+    "slug": "gemsignet",
+    "price": 105
   }
 ];
 const names = gifts.map(gift => gift.name);
@@ -216,11 +345,11 @@ const cases=[
 ['Неоновый',250,'#ec77ff','#7231f6',[]],
 ['Императорский',600,'#ffdc64','#e56019',[]]];
 const caseContents = [
-  [0, 7, 2, 9, 10, 11, 12, 13],
-  [3, 6, 1, 14, 15, 16, 17, 18],
-  [8, 4, 5, 19, 20, 21, 22, 23]
+  [0, 7, 2, 9, 10, 11, 12, 13, 24, 25, 26, 27, 28, 29, 30, 31],
+  [3, 6, 1, 14, 15, 16, 17, 18, 32, 33, 34, 35, 36, 37, 38, 39],
+  [8, 4, 5, 19, 20, 21, 22, 23, 40, 41, 42, 43, 44, 45, 46, 47]
 ];
-const positionChances = [32, 24, 16, 12, 8, 5, 2, 1];
+const positionChances = [26, 19, 14, 10, 8, 6, 5, 3.5, 2.5, 2, 1.5, 1, 0.7, 0.4, 0.25, 0.15];
 function updateChances() {
   caseContents.forEach((ids, caseIndex) => {
     const sorted = [...ids].sort((a,b) => gifts[a].price - gifts[b].price);
@@ -286,16 +415,34 @@ function info(i,id){const r=rank(i);modal.style.setProperty('--r',tones[r]);show
 function sell(ids){s.items=s.items.filter(o=>{if(!ids.includes(o.id))return true;s.cash+=value[o.i];return false});save();modal.close();render();beep(720)}
 function pick(){let x=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*100;return cases[c][4].findIndex(w=>(x-=w)<0)}
 modal.oncancel=e=>{if(busy)e.preventDefault()};
+async function spinRewards(rewards) {
+  const winningSlot = 17;
+  const rows = rewards.map((reward, row) => {
+    const tiles = Array.from({length: winningSlot + 6}, (_, index) => {
+      const gift = index === winningSlot ? reward.i : pick();
+      return '<div class="tile">' + art(gift) + '</div>';
+    });
+    return `<div class="track" aria-label="Рулетка ${row + 1}"><div class="belt">${tiles.join('')}</div></div>`;
+  });
+  show(`<h2>Открываем ×${rewards.length}</h2><div class="reels ${rewards.length > 1 ? 'compact' : ''}">${rows.join('')}</div><button id="skip-spin" class="secondary">Пропустить</button>`);
+  const animations = [...modal.querySelectorAll('.track')].map((track, index) => {
+    const belt = track.firstElementChild;
+    const winner = belt.children[winningSlot];
+    const stop = track.clientWidth / 2 - winner.offsetLeft - winner.offsetWidth / 2;
+    return belt.animate([{transform:'translateX(0)'},{transform:`translateX(${stop}px)`}], {
+      duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 2350 + index * 180,
+      easing:'cubic-bezier(.12,.63,.18,1)', fill:'forwards'
+    });
+  });
+  $('#skip-spin').onclick = () => animations.forEach(animation => animation.finish());
+  await Promise.all(animations.map(animation => animation.finished));
+}
 async function roll(){
 if(busy)return;
 let cost=cases[c][1]*n;
 if(s.cash<cost)return show(`<h2>Не хватает ${coin} ${cost-s.cash}</h2><p>Обменяйте подарки на звёзды или проверьте доступные бонусы.</p><button class="cta" onclick="modal.close();go(2)">Бонусы</button><button class="secondary" onclick="modal.close()">Закрыть</button>`);
 busy=true;s.cash-=cost;let won=Array.from({length:n},()=>({id:++s.count,i:pick()}));s.items.push(...won);s.seen=[...new Set([...s.seen,...won.map(o=>o.i)])];save();beep(340);
-show(`<h2>Открываем ×${n}</h2><div class="track"><div class="belt">${Array.from({length:25},(_,k)=>{let i=k===21?won[0].i:pick();return '<div class="card" style="--r:'+tones[rank(i)]+'">'+art(i)+'</div>'}).join('')}</div></div><button class="secondary">Пропустить</button>`);
-const track=$('.track'),target=track.clientWidth/2-21*118-55;
-let anim=$('.belt').animate([{transform:'translateX(0)'},{transform:'translateX('+target+'px)'}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:2650,easing:'cubic-bezier(.12,.63,.18,1)',fill:'forwards'});
-$('.track + button').onclick=()=>anim.finish();
-await anim.finished;busy=false;beep(730);setTimeout(()=>beep(980),120);
+await spinRewards(won);busy=false;beep(730);setTimeout(()=>beep(980),120);
 const i=won[0].i;modal.style.setProperty('--r',tones[rank(i)]);
 show(`<h2>${won.length===1?'Ваш подарок':'Ваши подарки'}</h2>${won.length===1?art(i)+'<h2>'+names[i]+' #'+won[0].id+'</h2><span class="rate">'+rarity[rank(i)]+'</span><p class="win-price">Минимум коллекции · <b data-market="'+i+'">'+market(i)+'</b></p>':'<div class="grid">'+won.map(o=>card(o.i,'#'+o.id,'')).join('')+'</div>'}<p>Добавлено в коллекцию</p><button class="cta" onclick="modal.close()">Продолжить</button><button class="secondary" onclick="sell([${won.map(o=>o.id)}])">Обменять ${won.length>1?'всё ':''}на ${coin} ${won.reduce((a,o)=>a+value[o.i],0)}</button>`,'win')
 }
