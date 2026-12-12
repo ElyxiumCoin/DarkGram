@@ -72,6 +72,41 @@ body{background:radial-gradient(ellipse 480px 530px at 50% 0,#242031 0,transpare
 
 .album-summary{background:linear-gradient(115deg,#32273c,#201c28 70%)}.album-summary .album-meter{gap:3px}.album-summary .album-meter i{height:8px}.album-summary .found{background:linear-gradient(90deg,#bb83de,#efcaff)}
 .bonus-panel{position:relative;overflow:hidden;padding-top:20px}.bonus-panel:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent)}.bonus-panel.daily{--accent:#ffd782;background:radial-gradient(at 100% 0,#443422,transparent 68%),#1b191c}.bonus-panel.reserve{--accent:#99e0c8;background:radial-gradient(at 100% 0,#223c38,transparent 68%),#171b1c}.bonus-panel h2{color:var(--accent)}.bonus-panel .cta{background:var(--accent)}
+
+/* DarkGram surfaces and motion */
+body{--ink:#0c0c11;--surface:#1a1921;--edge:#34323e;background:radial-gradient(ellipse 550px 360px at 50% -100px,#443553,transparent),var(--ink)}
+header{height:64px}.brand{letter-spacing:-1.6px}.pill{font-variant-numeric:tabular-nums}
+.hero{isolation:isolate;padding:18px;border-radius:24px;box-shadow:0 14px 38px #0004,inset 0 1px #fff2}
+.stage:before{content:"";position:absolute;bottom:6%;width:58%;height:17%;border-radius:50%;border:1px solid color-mix(in srgb,var(--a) 45%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--a) 16%,transparent),inset 0 0 18px color-mix(in srgb,var(--a) 15%,transparent);pointer-events:none}
+.opening-controls{padding-top:12px;border-top:1px solid #ffffff19}
+.case-picker button{background:#17161c;border-color:#34313b}.case-picker button[aria-pressed=true]{box-shadow:inset 0 1px #ffffff24}
+.collectible{border:1px solid #37343e;background:linear-gradient(160deg,#25222d,#16151b);padding:5px 5px 12px}
+.collectible .picture{overflow:hidden;border-radius:10px}.collectible .badge{top:6px;right:6px;bottom:auto;padding:4px 7px;line-height:1;border:1px solid #ffffff26}
+.collectible small{font-size:12px;font-weight:650}.collectible strong{margin-top:9px}
+nav{width:min(calc(100% - 16px),536px);bottom:max(6px,env(safe-area-inset-bottom));padding:5px;gap:2px;border-radius:20px;background:#1b1922f5;box-shadow:0 6px 22px #0009}
+nav button{min-height:48px;border-radius:15px;padding:4px}nav button.on{background:#393042;color:#efdbff}nav .on:before{display:none}nav svg{width:20px;height:20px}
+.album-summary,.level-panel{border-color:#52405f}.album-summary .album-meter{margin-top:19px}.level-panel{padding:22px 16px}.stats strong{font-variant-numeric:tabular-nums}
+.bonus-panel{padding:20px}.bonus-panel .cta{justify-content:space-between;padding-inline:16px}.bonus-panel .cta .coin{margin-left:auto}
+dialog{max-height:88dvh;overscroll-behavior:contain;border-color:#5a4b68;box-shadow:0 24px 70px #0009}
+dialog .rate{letter-spacing:.06em}.reels .track:after{border-color:var(--a);box-shadow:0 0 0 180px #09080d66}
+.earned-xp.level-up{background:linear-gradient(110deg,#443052,#292333);border:1px solid #9574ac}
+#feedback{position:fixed;z-index:4;bottom:calc(78px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:18px;background:#e9d8f8;color:#281a31;font-weight:700;pointer-events:none;white-space:nowrap}
+#feedback:not(:empty){padding:10px 18px;box-shadow:0 5px 24px #0005}
+@keyframes surface-in{from{opacity:.45;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes badge-in{0%{transform:scale(.88)}65%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes twinkle{50%{opacity:.15}}
+@keyframes landing{0%{filter:brightness(1.5)}100%{filter:brightness(1)}}
+@keyframes fill-in{from{transform:scaleX(.01)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .stage .spark{animation:twinkle 3s ease-in-out infinite alternate}.stage .spark:nth-child(3n){animation-delay:-1.3s}
+ .stage .box{animation:float 5s ease-in-out infinite}.tile.landed{animation:landing .42s ease-out}
+ .earned-xp.level-up,.medal{animation:badge-in .42s ease-out}.level-body progress,.album-meter{transform-origin:left;animation:fill-in .35s ease-out}
+ dialog[open]>.grid>.collectible,dialog[open]>.art{animation:surface-in .28s ease-out both}dialog .collectible:nth-child(2n){animation-delay:45ms}
+ button{transition:background-color .16s,transform .14s,border-color .16s}button:active{transform:scale(.97)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.collectible:hover{transform:translateY(-3px);border-color:var(--r)}}
+@media(max-width:560px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:23px 23px 0 0;padding:20px 16px max(20px,env(safe-area-inset-bottom))}dialog:before{content:"";display:block;width:36px;height:4px;margin:-7px auto 14px;border-radius:3px;background:#665d6e}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="gold" x2=".35" y2="1"><stop stop-color="#fffec6"/><stop offset=".4" stop-color="#ffdf44"/><stop offset="1" stop-color="#ff8c0b"/></linearGradient>
@@ -80,7 +115,7 @@ body{background:radial-gradient(ellipse 480px 530px at 50% 0,#242031 0,transpare
 <linearGradient id="blue" x2=".15" y2="1"><stop stop-color="#c4ffff"/><stop offset=".22" stop-color="var(--a)"/><stop offset=".78" stop-color="var(--b)"/><stop offset="1" stop-color="#141849"/></linearGradient>
 </defs></svg>
 <header><button class="brand" onclick="go(0)"><span class="insignia" aria-hidden="true">D</span>Dark<span>Gram</span></button><div class="account"><button id="player-level" onclick="go(3)" aria-label="Открыть профиль и прогресс уровня"></button><button class="pill" onclick="go(2)" id="wallet"></button></div></header>
-<main></main><nav></nav><dialog></dialog>
+<main></main><div id="feedback" role="status"></div><nav></nav><dialog></dialog>
 <template id="chest">
 <svg class="box" style="width:90%" viewBox="0 0 300 230">
 <ellipse cx="149" cy="208" rx="95" ry="10" fill="#06164c" opacity=".45"/>
@@ -458,8 +493,20 @@ function casePicker() {
       <strong>${name}</strong><small>${coin} ${price}</small>
     </button>`).join('');
 }
-function go(p){if(busy)return;page=p;render();scrollTo(0,0)}
-function switchCase(d){if(busy)return;c=(c+d+3)%3;n=1;render()}
+function enterSurface(element, horizontal = 0) {
+  if (!element || !element.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  element.animate([{opacity:.6,transform:`translate(${horizontal}px,${horizontal ? 0 : 8}px)`},
+    {opacity:1,transform:'translate(0,0)'}], {duration:220,easing:'cubic-bezier(.2,.75,.25,1)'});
+}
+let feedbackTimer;
+function feedback(message) {
+  const banner = $('#feedback');
+  banner.textContent = message;
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => banner.textContent = '', 2000);
+}
+function go(p){if(busy)return;const direction=Math.sign(p-page);page=p;render();scrollTo(0,0);if(direction)enterSurface(main,8*direction)}
+function switchCase(d){if(busy)return;c=(c+d+3)%3;n=1;render();enterSurface($('.hero'),12*Math.sign(d))}
 const today=()=>new Date().toDateString();
 function render(){
 wallet();$('nav').innerHTML=['Кейсы','Коллекция','Бонусы','Профиль'].map((t,i)=>`<button class="${page===i?'on':''}" onclick="go(${i})">${icon(icons[i] || "M12 2L20 6V12Q20 17 12 22Q4 17 4 12V6ZM8 12L11 15 16 9")}${t}</button>`).join('');
@@ -470,7 +517,7 @@ if(!page){
 main.innerHTML=`<div class="case-picker" aria-label="Выбор кейса">${casePicker()}</div><section class="hero" data-case="${c}"><div class="hero-title"><h1>${name}</h1><span>+${xpPerCase[c]*n} XP</span></div><div class="stage"><button class="arr" aria-label="Назад" onclick="switchCase(-1)">${icon('M15 6L9 12 15 18')}</button>
 ${Array.from({length:12},(_,j)=>`<span class="spark" style="left:${(j*37+9)%98}%;top:${(j*53+3)%90}%;font-size:${j%4?6:17}px;opacity:${.35+j%6/10}">✦</span>`).join('')}
 ${$(['#chest','#neon-chest','#royal-chest'][c]).innerHTML}<button class="arr" aria-label="Вперёд" onclick="switchCase(1)">${icon('M9 6L15 12 9 18')}</button></div><div class="opening-controls">
-<div class="tabs">${[1,3,5].map(k=>`<button aria-pressed="${n===k}" class="${n===k?'on':''}" onclick="n=${k};render()">×${k}</button>`).join('')}</div>
+<div class="tabs">${[1,3,5].map(k=>`<button aria-pressed="${n===k}" class="${n===k?'on':''}" onclick="if(!busy){n=${k};render()}">×${k}</button>`).join('')}</div>
 <button class="cta" id="open" onclick="roll()">Открыть за ${coin} ${n*price}</button></div></section>
 <div class="row"><h2>Внутри кейса</h2><small>${pool.length} подарков</small></div><div class="grid">${pool.map(i=>card(i,w[i].toLocaleString('ru')+'%','info('+i+')')).join('')}</div>`;
 let x;$('.stage').ontouchstart=e=>x=e.touches[0].clientX;$('.stage').ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>55)switchCase(dx<0?1:-1)}
@@ -480,8 +527,8 @@ main.innerHTML=`<h1>Коллекция</h1><div class="panel album-summary"><div
 else main.innerHTML=`<h1>Бонусы</h1><section class="panel bonus-panel daily"><h2>Ежедневный подарок</h2><p>Забирайте 500 звёзд каждый день.</p><button class="cta" onclick="bonus(1)" ${s.day===today()?'disabled':''}>${s.day===today()?'Получено · до завтра':'Забрать '+coin+' 500'}</button></section><section class="panel bonus-panel reserve"><h2>Запас звёзд</h2><p>Если осталось меньше 100 звёзд, пополните баланс бесплатно.</p><button class="cta" onclick="bonus(0)" ${s.cash>=100?'disabled':''}>Получить ${coin} 300</button></section><button class="panel row" style="width:100%" onclick="s.sound=!s.sound;save();render();beep(600)">Звук <span>${s.sound?'Включён':'Выключен'}</span></button>`;
 
 }
-function bonus(d){if(d?s.day===today():s.cash>=100)return;if(d)s.day=today();s.cash+=d?500:300;save();render();beep(880)}
-function show(html,style=''){modal.className=style;modal.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
+function bonus(d){if(d?s.day===today():s.cash>=100)return;if(d)s.day=today();s.cash+=d?500:300;save();render();beep(880);feedback("Получено "+(d?500:300)+" звёзд")}
+function show(html,style=''){modal.className=style;modal.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0;enterSurface(modal)}
 function info(i,id){const r=rank(i);modal.style.setProperty('--r',tones[r]);show(`<span class="rate">${rarity[r]}</span>${art(i)}<h2>${names[i]} ${id?'#'+id:''}</h2><p>${id?'Игровой подарок':'Шанс выпадения · <span data-odds="'+i+'">'+cases[c][4][i].toLocaleString('ru')+'%</span>'}<br>Минимум коллекции · <b data-market="${i}">${market(i)}</b><br><a href="https://t.me/nft/${gifts[i].slug}-1" target="_blank" rel="noopener">Посмотреть образец №1</a><br><small>Котировка от <span data-date>${marketDate}</span> · <a href="https://atlannn.github.io/telegram-gifts-floor-price/" target="_blank" rel="noopener">Baltic Assets</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small><br>Игровой обмен · ${coin} ${value[i]}</p>${id?'<button class="cta" onclick="sell(['+id+'])">Обменять на звёзды</button>':''}<button class="secondary" onclick="modal.close()">Закрыть</button>`,'win')}
 function sell(ids){s.items=s.items.filter(o=>{if(!ids.includes(o.id))return true;s.cash+=value[o.i];return false});save();modal.close();render();beep(720)}
 function pick(){let x=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*100;return cases[c][4].findIndex(w=>(x-=w)<0)}
@@ -521,9 +568,17 @@ const previousLevel = levelProgress().level;
 const gained = xpPerCase[c] * n;
 s.xp += gained;
 s.cash-=cost;let won=Array.from({length:n},()=>({id:++s.count,i:pick()}));s.items.push(...won);s.seen=[...new Set([...s.seen,...won.map(o=>o.i)])];save();beep(340);
+const chest = $('.stage .box');
+if (chest?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  await chest.animate([
+    {transform:'scale(1)'},
+    {transform:'scale(.94) rotate(-2deg)',offset:.42},
+    {transform:'scale(1.04)',filter:'brightness(1.18)'}
+  ], {duration:230,easing:'ease-out'}).finished;
+}
 await spinRewards(won);busy=false;beep(730);setTimeout(()=>beep(980),120);
 const i=won[0].i;modal.style.setProperty('--r',tones[rank(i)]);
-show(`<h2>${won.length===1?'Ваш подарок':'Ваши подарки'}</h2>${won.length===1?art(i)+'<h2>'+names[i]+' #'+won[0].id+'</h2><span class="rate">'+rarity[rank(i)]+'</span><p class="win-price">Минимум коллекции · <b data-market="'+i+'">'+market(i)+'</b></p>':'<div class="grid">'+won.map(o=>card(o.i,'#'+o.id,'')).join('')+'</div>'}<div class="earned-xp"><b>+${gained} XP</b><span>${levelProgress().level > previousLevel ? "Новый уровень · " + levelProgress().level : "Уровень " + levelProgress().level}</span></div><button class="cta" onclick="modal.close()">Продолжить</button><button class="secondary" onclick="sell([${won.map(o=>o.id)}])">Обменять ${won.length>1?'всё ':''}на ${coin} ${won.reduce((a,o)=>a+value[o.i],0)}</button>`,'win')
+show(`<h2>${won.length===1?'Ваш подарок':'Ваши подарки'}</h2>${won.length===1?art(i)+'<h2>'+names[i]+' #'+won[0].id+'</h2><span class="rate">'+rarity[rank(i)]+'</span><p class="win-price">Минимум коллекции · <b data-market="'+i+'">'+market(i)+'</b></p>':'<div class="grid">'+won.map(o=>card(o.i,'#'+o.id,'')).join('')+'</div>'}<div class="earned-xp ${levelProgress().level > previousLevel ? 'level-up' : ''}"><b>+${gained} XP</b><span>${levelProgress().level > previousLevel ? "Новый уровень · " + levelProgress().level : "Уровень " + levelProgress().level}</span></div><button class="cta" onclick="modal.close()">Продолжить</button><button class="secondary" onclick="sell([${won.map(o=>o.id)}])">Обменять ${won.length>1?'всё ':''}на ${coin} ${won.reduce((a,o)=>a+value[o.i],0)}</button>`,'win')
 }
 render()
 refreshMarket()
