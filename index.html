@@ -349,8 +349,6 @@ dialog h2{font-size:19px;margin:4px auto 9px}dialog>.grid{margin:9px auto}.dismi
 .pay-field[aria-invalid=true]{border-color:#ff9b99}
 .pay-help{margin:5px 1px 8px;font-size:11px;line-height:1.38;color:var(--muted)}
 .pay-error:not(:empty){margin:5px 0 7px;font-size:12px;color:#ffabae}
-.pay-note{display:flex;align-items:flex-start;gap:6px;background:#252335;border:1px solid #48405c;color:#d4c9ed;margin-bottom:10px;padding:9px;border-radius:11px;font-size:12px;line-height:1.4}
-.pay-note svg{margin-top:1px;color:#c6b2ff}
 .channel{background:#152635;border:1px solid #29506d;padding:9px 10px 0;border-radius:12px;margin:10px 0}
 .channel .row{gap:6px}
 .channel-name{display:flex;align-items:center;gap:6px;min-width:0;color:#a6dcff;font-size:13px;font-weight:700}
@@ -365,7 +363,13 @@ dialog h2{font-size:19px;margin:4px auto 9px}dialog>.grid{margin:9px auto}.dismi
 .pay-history .pay-name{grid-column:2/-1}
 .pay-meta{color:#b2b1c5;font-size:11px}
 .pay-status{color:#ffcf83;background:#423227;border:1px solid #755333;border-radius:20px;font-size:11px;line-height:1.1;padding:5px 7px;gap:4px;white-space:nowrap;font-weight:700}
-.payout .history-link{width:100%;margin-top:11px}
+.pay-status.cancelled{color:#c4c3d6;background:#2b2b3b;border-color:#48485b}
+.pay-cancel,.pay-returned{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:3px}
+.pay-item .pay-cancel{background:#302b43;color:#d5c3ff;border:1px solid #514369;border-radius:9px}
+.pay-item .pay-cancel:active{background:#43345d}
+.payout .pay-returned{color:#9ee8c9;padding:5px 0}
+.payout .pay-confirm+p{margin:12px 1px}
+.payout .pay-confirm~.cta{width:100%;justify-content:center}
 .pay-history .pay-name small{color:#cbb8ff;font-size:12px}
 @media(max-width:355px){
   .payout-actions button{font-size:12px;gap:3px}
@@ -714,7 +718,7 @@ function starsArt(i) {
 const glyphs = {
   send:'M21 3 3 10l7 3 4 8 7-18ZM10 13 21 3',
   history:'M3 12a9 9 0 1 0 3-6.7L3 9m0-5v5h5m4-2v5l3 2',
-  notice:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5m0-9v.4',
+  undo:'M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2',
   cases:'M3 8 5 5h14l2 3v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h6m6 0h6M10 9h4v4h-4zM8 5V3h8v2',
   collection:'M4 4h6v7H3V5a1 1 0 0 1 1-1ZM14 4h6a1 1 0 0 1 1 1v6h-7ZM3 15h7v6H4a1 1 0 0 1-1-1ZM14 15h7v5a1 1 0 0 1-1 1h-6Z',
   rewards:'M3 8h18v4H3ZM5 12v9h14v-9M12 8v13M12 8C-1 8 9-4 12 8ZM12 8C25 8 15-4 12 8Z',
@@ -951,14 +955,11 @@ function requests(state=s) {
   return Array.isArray(state.withdrawals) ? state.withdrawals.filter(r=>usableItem(r) && username(r.username) && Number.isSafeInteger(r.at) && r.at>0 && r.at<8640000000000000) : [];
 }
 function profileActions() {
-  const total = requests().length;
+  const total = requests().filter(r=>r.status==='pending').length;
   return `<div class="payout-actions">
     <button class="cta" onclick="chooseWithdrawal()">${icon('send',16)}Вывести подарок</button>
     <button class="history-link" onclick="withdrawalHistory()">${icon('history',16)}Выводы${total?'<b>'+total+'</b>':''}</button>
   </div>`;
-}
-function payNote() {
-  return `<div class="pay-note">${icon('notice',15)}<span>Игровые заявки хранятся только в этом браузере. Они не отправляются администратору. Реальные NFT не переводятся.</span></div>`;
 }
 function payEmpty(history) {
   return `<div class="empty"><span class="pay-symbol">${icon(history?'history':'rewards',26)}</span>
@@ -990,7 +991,7 @@ function chooseWithdrawal() {
       ${art(o.i,true)}<strong>${names[o.i]}</strong><small>№ ${o.id}</small>
     </button>`).join('');
   show(`${closeButton()}<h2 id="sheet-title">Вывести подарок</h2>
-    ${!items.length?payEmpty(false):`${payNote()}<p>Выберите подарок из коллекции</p>
+    ${!items.length?payEmpty(false):`<p>Выберите подарок из коллекции</p>
       ${items.length>8?'<input id="pay-search" class="pay-field" aria-label="Поиск по названию или номеру" type="search" placeholder="Название или номер подарка" oninput="filterGifts(this)" autocomplete="off">':''}
       <div class="pay-select">${grid}</div>
       <p class="pay-search-empty" id="no-match" role="status" hidden>Подарков с таким названием или номером нет.</p>`}
@@ -1012,7 +1013,6 @@ function withdrawalForm(id,resume=null) {
       <input type="text" class="pay-field" id="recipient" required maxlength="64" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@username" aria-describedby="nick-tip nick-error" oninput="validateWithdrawal()" onblur="validateWithdrawal(true)">
       <div class="pay-help" id="nick-tip">Можно ввести ник с @ или без него.</div>
       <div class="pay-error" id="nick-error" role="alert"></div>
-      ${payNote()}
       <p>Для вывода откройте канал и подтвердите подписку.</p>
       <div class="channel">
         <div class="row"><span class="channel-name">${icon('send',17)}@darkgramgift</span>
@@ -1020,7 +1020,7 @@ function withdrawalForm(id,resume=null) {
         </div>
         <label class="check-line"><input type="checkbox" id="joined" onchange="validateWithdrawal()" ${draft.visited?'':'disabled'}>Я подписан на канал</label>
       </div>
-      <div class="pay-help">Подарок перейдёт из коллекции в «Выводы» со статусом «На проверке».</div>
+      <div class="pay-help">Игровой вывод можно отменить в разделе «Выводы».</div>
       <div id="pay-error" class="pay-error" role="alert"></div>
       <button type="submit" class="cta" id="pay-submit" disabled>Оформить вывод</button>
     </form>
@@ -1063,52 +1063,99 @@ function restoreWithdrawal() {
     go(3);withdrawalForm(saved.id,{name:typeof saved.name==='string'?saved.name.slice(0,64):''});
   } catch { /* No pending channel visit in this tab. */ }
 }
+// Save the request and its inventory change as one operation.
+function commitWithdrawal(next,failure) {
+  const error=$('#pay-error');
+  try {
+    if(localStorage.getItem(key)!==storedGame) {
+      error.textContent='Коллекция изменилась в другой вкладке. Обновите игру и проверьте подарок.';
+      return false;
+    }
+    persist(next);
+  } catch {
+    error.textContent=failure;
+    return false;
+  }
+  s=next;
+  return true;
+}
 function submitWithdrawal() {
   if(busy || !modal.open || !draft?.id || !validateWithdrawal(true))return;
   const {id,i}=draft;
   const nick=username($('#recipient').value);
-  const error=$('#pay-error');
   if(!nick || !draft.visited || !$('#joined').checked)return;
   const found=s.items.filter(o=>o.id===id);
-  if(found.length!==1 || found[0].i!==i || requests().some(r=>r.id===id)) {
-    error.textContent='Этот экземпляр уже недоступен. Выберите другой подарок.';
+  const rows=requests();
+  if(found.length!==1 || found[0].i!==i || rows.some(r=>r.id===id && r.status!=='cancelled')) {
+    $('#pay-error').textContent='Этот экземпляр уже недоступен. Выберите другой подарок.';
     return;
   }
-  const request={id,i,username:nick,at:Date.now(),status:'pending'};
-  const next={...s,items:s.items.filter(o=>o.id!==id),withdrawals:[request,...requests()]};
-  try {
-    if (localStorage.getItem(key)!==storedGame) {
-      error.textContent='Коллекция изменилась в другой вкладке. Обновите игру и проверьте подарок.';
-      return;
-    }
-    // Persist both changes together. A failed write must leave the original item intact.
-    persist(next);
-  } catch {
-    error.textContent='Не удалось сохранить заявку. Подарок остался в коллекции. Проверьте доступ к хранилищу браузера.';
-    return;
-  }
-  s=next;
+  // Keep a new request distinct from earlier attempts for this same copy.
+  const at=rows.reduce((t,r)=>r.id===id?Math.max(t,r.at+1):t,Date.now());
+  const request={id,i,username:nick,at,status:'pending'};
+  const next={...s,items:s.items.filter(o=>o.id!==id),withdrawals:[request,...rows]};
+  if(!commitWithdrawal(next,'Не удалось сохранить заявку. Подарок остался в коллекции. Проверьте доступ к хранилищу браузера.'))return;
   clearDraft();
   go(3);
-  withdrawalHistory(true);
+  withdrawalHistory({created:true});
 }
-function withdrawalHistory(created=false) {
+function pendingRequest(rows,id,at) {
+  const matches=rows.filter(r=>r.id===id && r.status==='pending');
+  return matches.length===1 && matches[0].at===at ? matches[0] : null;
+}
+function requestLabel(o) {
+  return `<div class="pay-name"><strong>${names[o.i]} · № ${o.id}</strong><small>@${username(o.username)}</small></div>`;
+}
+function confirmWithdrawalCancel(id,at) {
+  if(busy || !modal.open)return;
+  const request=pendingRequest(requests(),id,at);
+  if(!request)return withdrawalHistory();
+  const back=`withdrawalHistory({focusId:${id},focusAt:${at}})`;
+  show(`${closeButton(back)}<h2 id="sheet-title">Отменить вывод?</h2>
+    <div class="pay-item pay-confirm">${art(request.i,true)}${requestLabel(request)}</div>
+    <p>Подарок вернётся в коллекцию с тем же номером.</p>
+    <div id="pay-error" class="pay-error" role="alert"></div>
+    <button type="button" class="cta" onclick="cancelWithdrawal(${id},${at})">${icon('undo',17)}Вернуть в коллекцию</button>
+    <button type="button" class="secondary" onclick="${back}">Оставить заявку</button>`,'payout');
+}
+function cancelWithdrawal(id,at) {
+  if(busy || !modal.open)return;
+  const rows=requests();
+  const request=pendingRequest(rows,id,at);
+  if(!request)return withdrawalHistory();
+  if(s.items.some(o=>o.id===id)) {
+    $('#pay-error').textContent='Подарок с этим номером уже в коллекции.';
+    return;
+  }
+  const items=[...s.items,{id,i:request.i}].sort((a,b)=>a.id-b.id);
+  const withdrawals=rows.map(r=>r===request?{...r,status:'cancelled'}:r);
+  if(!commitWithdrawal({...s,items,withdrawals},'Не удалось отменить вывод. Заявка осталась на проверке. Попробуйте ещё раз.'))return;
+  render();
+  withdrawalHistory({focusId:id,focusAt:at,returned:true});
+}
+function withdrawalHistory({created=false,focusId,focusAt,returned=false}={}) {
   if(busy)return;
   clearDraft();
   const rows=requests();
   const list=rows.map(o=>{
     const date=new Date(o.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-    return `<article class="pay-item">${art(o.i,true)}
-        <div class="pay-name"><strong>${names[o.i]} · № ${o.id}</strong><small>@${username(o.username)}</small></div>
+    const cancelled=o.status==='cancelled';
+    const restored=returned && o.id===focusId && o.at===focusAt;
+    return `<article class="pay-item" id="request-${o.id}-${o.at}">
+        ${art(o.i,true)}${requestLabel(o)}
         <span class="pay-meta">${date}</span>
-        <span class="pay-status">${icon('clock',13)}На проверке</span>
+        ${cancelled?`<span class="pay-status cancelled">${icon('undo',13)}Отменён</span>`:
+          `<span class="pay-status">${icon('clock',13)}На проверке</span>`}
+        ${o.status==='pending'?`<button class="pay-cancel" type="button" onclick="confirmWithdrawalCancel(${o.id},${o.at})" aria-label="Отменить вывод подарка № ${o.id}">${icon('undo',15)}Отменить вывод</button>`:''}
+        ${restored?`<small class="pay-returned" role="status">${icon('check',15)}Подарок возвращён в коллекцию</small>`:''}
       </article>`;
   }).join('');
   show(`${closeButton()}<h2 id="sheet-title">Выводы</h2>
     ${created?'<p role="status">Подарок перенесён из коллекции в «Выводы».</p>':''}
-    ${rows.length?payNote()+'<div class="pay-history">'+list+'</div>':payEmpty(true)}
+    ${rows.length?'<div class="pay-history">'+list+'</div>':payEmpty(true)}
     ${rows.length && s.items.length?'<button class="pay-action" onclick="chooseWithdrawal()">Вывести ещё подарок</button>':''}
     <button class="secondary" onclick="modal.close()">Закрыть</button>`,'payout');
+  if(focusId)$(`#request-${focusId}-${focusAt}`)?.scrollIntoView?.({block:'nearest'});
 }
 
 function profile() {
@@ -1358,7 +1405,7 @@ if(typeof window!=='undefined') {
       s=next;
       storedGame=raw;
       render();
-      if(modal.open && modal.className==='payout' && modal.querySelector('.pay-history'))withdrawalHistory();
+      if(modal.open && modal.className==='payout' && modal.querySelector('.pay-history, .pay-confirm'))withdrawalHistory();
     } catch { /* Keep the current state if storage is unavailable. */ }
   });
   restoreWithdrawal();
