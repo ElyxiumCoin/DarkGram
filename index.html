@@ -568,6 +568,26 @@ dialog{border-color:#433755;background-color:#191627}
  .spin .skip-action{margin-top:8px}
  .spin .tile .star-art{font-size:10px}
 }
+.missions{border-radius:15px;border:1px solid #554371;margin-bottom:10px;background:linear-gradient(105deg,#241934e8,#31204dcc),var(--sky) center/cover;overflow:hidden}
+.mission-top,.mission-line,.mission-count,.missions b,.quest-win{display:flex;align-items:center;gap:8px}
+.mission-top{width:100%;text-align:left;padding:10px;font-size:13px}
+.mission-ring{display:grid;place-items:center;width:36px;aspect-ratio:1;flex:none;border-radius:50%;color:#f8dcff;background:radial-gradient(circle closest-side,#302345 82%,transparent 86%),conic-gradient(#e5b2ff var(--arc),#ffffff28 0)}
+.mission-top small{display:block;font-size:10.5px;color:#c6bcd8;font-weight:500;margin-top:2px}
+.missions b{margin-left:auto;color:#ffdc95;gap:2px;font-size:12px}
+.missions .coin{width:17px;height:17px}
+.mission-top>svg{transition:transform .2s;color:#d7c2ff}
+.mission-top[aria-expanded=true]>svg{transform:rotate(90deg)}
+#mission-list{padding:0 11px 9px;background:#1510209c}
+.mission-line{padding:9px 0;border-top:1px solid #ffffff12;font-size:12px}
+.mission-line>svg{color:#ccaffe}
+.mission-line>div{flex:1}
+.mission-line b{min-width:47px;justify-content:flex-end}
+.mission-count{font-size:10px;color:#d5c6e3;margin-top:3px}
+.mission-count progress{flex:1;width:0;height:4px;margin:0}
+.missions p{text-align:center;font-size:11px;margin:4px 0}
+.missions .cta{width:100%;min-height:38px;margin-top:3px}
+.quest-win{width:100%;justify-content:center;min-height:38px;font-size:12px;color:#ffe0ae;background:#392b40;border-radius:12px;margin:8px 0}
+nav button.quest-ready:before{content:"";position:absolute;top:4px;left:calc(50% + 10px);width:7px;height:7px;border-radius:50%;background:#ffcf76;box-shadow:0 0 7px #fb9434}
 </style>
 </head>
 <body>
@@ -1071,7 +1091,7 @@ function casesScreen() {
         return `<button aria-pressed="${i===seriesIndex}" title="${name} · ${Math.min(...prices)}–${Math.max(...prices)} звёзд" onclick="chooseSeries(${i})">${name}<span>${Math.min(...prices)}–${Math.max(...prices)}${coin}</span></button>`;
       }).join('')}
     </div>
-    <button class="quick" onclick="go(2)">${icon('rewards',16)}Награды ${ready?'<b>'+ready+'</b>':''}</button>
+    <button class="quick" onclick="jumpToFree()">${icon('rewards',16)}Награды ${ready?'<b>'+ready+'</b>':''}</button>
     </div>
     <section class="hero" style="${theme(c)}">
       <div class="cosmos" aria-hidden="true"></div>
@@ -1189,9 +1209,75 @@ function collectionScreen(){
       <div id="shelf-results">${collectionResults(query)}</div>`}
     `;
 }
+let questsExpanded=false;
+function dailyRecord(now=new Date()){
+  const key=freePeriod(0,now).key;
+  const data=s.quests;
+  if(data?.key===key && Array.isArray(data.types) && Array.isArray(data.claimed)){
+    return {key,types:[...new Set(data.types.filter(k=>Number.isInteger(k)&&allCases[k]))],
+      count:Number.isSafeInteger(data.count)?Math.max(0,data.count):0,claimed:[...data.claimed]};
+  }
+  const rows=data?[]:recentList().filter(row=>freePeriod(0,new Date(row.time)).key===key);
+  return {key,types:[...new Set(rows.map(row=>row.k))],count:rows.reduce((v,row)=>v+row.rewards.length,0),claimed:[]};
+}
+function questStatus(data=dailyRecord()){
+  const list=[
+    ['free','rewards','Открой бесплатный сундук',Number(data.types.some(k=>k>=cases.length)),1,15],
+    ['variety','collection','Открой 3 разных кейса',data.types.length,3,30],
+    ['total','cases','Открой 5 кейсов',data.count,5,50]
+  ].map(([id,symbol,title,current,goal,prize])=>({id,symbol,title,value:Math.min(current,goal),goal,prize,done:current>=goal,claimed:data.claimed.includes(id)}));
+  const ready=list.filter(q=>q.done&&!q.claimed);
+  return {list,ready,amount:ready.reduce((total,q)=>total+q.prize,0),done:list.filter(q=>q.done).length};
+}
+function questPanel(){
+  const {list,amount,done}=questStatus();
+  return `<section class="missions">
+    <button class="mission-top" aria-expanded="${questsExpanded}" aria-controls="mission-list" onclick="toggleQuests(this)">
+      <span class="mission-ring" style="--arc:${done*120}deg">${icon('trophy',18)}</span>
+      <span>Задания дня<small>${done} из 3 · Сброс в 00:00 по Киеву</small></span>
+      <b>${amount?'+'+amount+coin:done===3?icon('check',18):list.reduce((v,q)=>v+(q.claimed?0:q.prize),0)+coin}</b>${icon('right',16)}
+    </button>
+    <div id="mission-list" ${questsExpanded?'':'hidden'}>
+      ${list.map(q=>`<div class="mission-line">
+        ${icon(q.symbol,18)}<div><strong>${q.title}</strong>
+        <div class="mission-count"><progress max="${q.goal}" value="${q.value}" aria-label="${q.title}"></progress>${q.value}/${q.goal}</div></div>
+        <b>${q.claimed?icon('check',17):'+'+q.prize+coin}</b></div>`).join('')}
+      ${amount?`<button class="cta" onclick="claimQuests()">Забрать ${amount} ${coin}</button>`:done===3?'<p>Все награды за сегодня получены</p>':'<p>Бесплатные сундуки тоже идут в зачёт</p>'}
+    </div>
+  </section>`;
+}
+function toggleQuests(button){
+  questsExpanded=!questsExpanded;
+  button.setAttribute('aria-expanded',String(questsExpanded));
+  $('#mission-list').hidden=!questsExpanded;
+}
+function claimQuests(){
+  if(busy||page!==2||modal.open)return;
+  const quests=dailyRecord();
+  const {amount,ready}=questStatus(quests);
+  if(!amount){render();return}
+  quests.claimed.push(...ready.map(q=>q.id));
+  if(!commitPlay({...s,cash:s.cash+amount,quests}))return;
+  render();beep(880);feedback('Задания дня · +'+amount+' ★');
+}
+function showQuests(){
+  if(busy)return;
+  modal.close();questsExpanded=true;go(2);
+}
+function jumpToFree(){
+  if(busy)return;
+  const index=freeSchedules.findIndex((_,i)=>available(i));
+  questsExpanded=false;
+  go(2);
+  if(index>=0){
+    const card=$('.free-card:nth-child('+(index+1)+')');
+    card?.scrollIntoView?.({block:'nearest'});
+    if(motion())card?.animate?.([{boxShadow:'0 0 0 2px #ffdc96'},{boxShadow:'0 0 0 2px transparent'}],{duration:1150});
+  }
+}
 function rewardsScreen() {
   return `<div class="heading"><h1>Награды</h1><small>${icon('clock',15)} По Киеву</small></div>
-    <div class="rewards">${freeSchedules.map(([period,schedule],index)=>{
+    ${questPanel()}<div class="rewards">${freeSchedules.map(([period,schedule],index)=>{
       const ready=available(index);
       const id=cases.length+index;
       return `<article class="free-card" style="${theme(id)}">
@@ -1465,8 +1551,9 @@ function profile() {
 const today=()=>new Date().toDateString();
 function render() {
   wallet();
+  const readyQuests=questStatus().amount;
   const tabs=[['cases','Кейсы'],['collection','Коллекция'],['rewards','Награды'],['profile','Профиль']];
-  $('nav').innerHTML=tabs.map(([symbol,title],i)=>`<button ${page===i?'aria-current="page"':''} onclick="go(${i})">${icon(symbol,23)}${title}</button>`).join('');
+  $('nav').innerHTML=tabs.map(([symbol,title],i)=>`<button ${i===2 && readyQuests?'class="quest-ready"':''} ${page===i?'aria-current="page"':''} onclick="go(${i})">${icon(symbol,23)}${title}</button>`).join('');
   const screen=[casesScreen,collectionScreen,rewardsScreen,profile][page];
   main.innerHTML='<div class="shell screen">'+screen()+'</div>';
   if(page===0)bindCaseSwipe();
@@ -1474,9 +1561,7 @@ function render() {
 }
 function bonus(daily) {
   if(busy || (daily?s.day===today():s.cash>=100)) return;
-  if(daily) s.day=today();
-  s.cash+=daily?500:300;
-  save();
+  if(!commitPlay({...s,day:daily?today():s.day,cash:s.cash+(daily?500:300)}))return;
   render();
   beep(880);
   feedback('Получено '+(daily?500:300)+' звёзд');
@@ -1731,6 +1816,7 @@ function rewardSummary(won,previousLevel,gained,k=c,fresh=new Set()) {
   }
   const found=foundIn(k),size=allPools[k].length;
   const notice=fresh.size?`<div class="discovery">${found===size?icon('trophy',16)+'Набор собран':bookIcon()+' '+allCases[k][0]+' · '+found+' / '+size}${multi?'  ·  +'+fresh.size:''}</div>`:'';
+  const availableStars=questStatus().amount;
   show(`${closeButton()}${summary}
     ${totalStars?'<p class="credited">На баланс зачислено '+totalStars+' ★</p>':''}
     ${notice}
@@ -1738,6 +1824,7 @@ function rewardSummary(won,previousLevel,gained,k=c,fresh=new Set()) {
       <div class="row"><b>+${gained} XP</b><span>${level>previousLevel?'Новый уровень · ':'Уровень '}${level}</span></div>
       <progress value="${earned}" max="${needed}" aria-label="Опыт уровня"></progress>
     </div>
+    ${availableStars?`<button class="quest-win" onclick="showQuests()">${icon('trophy',16)}Задания дня · забрать +${availableStars} ★ ${icon('right',15)}</button>`:''}
     <button class="cta" id="keep-draw" onclick="modal.close()">Продолжить</button>
     ${!collected.length?'':multi?'<button id="batch-sell" class="secondary" onclick="finishDraw()" disabled>Обменять выбранные</button>':
       `<button class="secondary" onclick="sell([${won[0].id}])">Обменять подарок на ${coin} ${number(value[i])}</button>`}`,'win');
@@ -1780,10 +1867,14 @@ async function roll(freeIndex=null) {
   const fresh=new Set();
   const gained=xpFor(caseIndex)*quantity;
   const won=Array.from({length:quantity},(_,offset)=>({id:s.count+offset+1,i:pick(caseIndex)}));
-  const next={...s,cash:s.cash-cost,count:s.count+quantity,xp:s.xp+gained,
+  const openedAt=Date.now();
+  const quests=dailyRecord(new Date(openedAt));
+  quests.count+=quantity;
+  if(!quests.types.includes(caseIndex))quests.types.push(caseIndex);
+  const next={...s,quests,cash:s.cash-cost,count:s.count+quantity,xp:s.xp+gained,
     items:s.items.slice(),seen:s.seen.slice(),
-    recent:[{time:Date.now(),k:caseIndex,rewards:won.map(o=>o.i)},...recentList()].slice(0,20)};
-  if(free)next.freeClaims={...s.freeClaims,[freeIndex]:freePeriod(freeIndex).key};
+    recent:[{time:openedAt,k:caseIndex,rewards:won.map(o=>o.i)},...recentList()].slice(0,20)};
+  if(free)next.freeClaims={...s.freeClaims,[freeIndex]:freePeriod(freeIndex,new Date(openedAt)).key};
   for(const item of won){
     if(item.i<0)next.cash+=starPrizes[-item.i-1].amount;
     else{
@@ -1814,7 +1905,7 @@ async function roll(freeIndex=null) {
     console.warn('Пропуск анимации открытия',error);
   } finally {
     busy=false;
-    if(free||fresh.size)render();
+    if(free||fresh.size||questStatus().amount)render();
     beep(730);
     setTimeout(()=>beep(980),120);
     rewardSummary(won,previousLevel,gained,caseIndex,fresh);
