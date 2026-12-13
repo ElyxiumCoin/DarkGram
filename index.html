@@ -351,6 +351,12 @@ dialog h2{font-size:19px;margin:4px auto 9px}dialog>.grid{margin:9px auto}.dismi
 .pay-help{margin:5px 1px 8px;font-size:11px;line-height:1.38;color:var(--muted)}
 .pay-error:not(:empty){margin:5px 0 7px;font-size:12px;color:#ffabae}
 .channel{background:#152635;border:1px solid #29506d;padding:9px 10px 0;border-radius:12px;margin:10px 0}
+.trial-fee{background:linear-gradient(120deg,#322846,#241e35);padding:11px;border:1px solid #594471;border-radius:12px;margin:10px 0;text-align:left;font-size:12px}
+.trial-fee .row{justify-content:space-between;gap:4px;flex-wrap:wrap;color:#e4cdff}
+.trial-fee b{color:#ffda91;display:flex;align-items:center;gap:2px;font-size:14px}
+.trial-fee small{display:block;margin-top:5px;color:#ddd5eb}
+.trial-fee [data-low=true]{color:#ffadbe}
+.trial-receipt{grid-column:1/-1;font-size:11px;color:#dcc8fa}
 .channel .row{gap:6px}
 .channel-name{display:flex;align-items:center;gap:6px;min-width:0;color:#a6dcff;font-size:13px;font-weight:700}
 .channel-link{background:#83d3ff;color:#081e32;font-size:12px;min-height:38px;padding:0 10px;border-radius:10px;text-decoration:none;gap:3px;font-weight:700}
@@ -1265,6 +1271,11 @@ function chooseWithdrawal() {
     <button class="secondary" onclick="modal.close()">Закрыть</button>`,'payout');
   if(previous && items.length) draft={name:previous};
 }
+const testFee=25;
+const testRecipient='@darkgramtransfer';
+function refundableFee(row){
+  return row.testFee===testFee && row.testRecipient===testRecipient ? testFee : 0;
+}
 function withdrawalForm(id,resume=null) {
   if(busy) return;
   const item=s.items.find(o=>usableItem(o)&&o.id===id);
@@ -1287,9 +1298,14 @@ function withdrawalForm(id,resume=null) {
         </div>
         <label class="check-line"><input type="checkbox" id="joined" onchange="validateWithdrawal()" ${draft.visited?'':'disabled'}>Я подписан на канал</label>
       </div>
-      <div class="pay-help">Игровой вывод можно отменить в разделе «Выводы».</div>
+      <div class="trial-fee">
+        <div class="row"><strong>Тестовый перевод</strong><b>${testFee} ${coin}</b></div>
+        <small>Получатель комиссии · ${testRecipient}</small>
+        <small id="fee-balance" aria-live="polite"></small>
+        <small>Списываются только игровые звёзды. При отмене они вернутся. В Telegram ничего отправлять не нужно.</small>
+      </div>
       <div id="pay-error" class="pay-error" role="alert"></div>
-      <button type="submit" class="cta" id="pay-submit" disabled>Оформить вывод</button>
+      <button type="submit" class="cta" id="pay-submit" disabled>Списать ${testFee} ${coin} и оформить вывод</button>
     </form>
     <button class="secondary" onclick="modal.close()">Отмена</button>`,'payout');
   $('#recipient').value=name;
@@ -1303,7 +1319,12 @@ function validateWithdrawal(showError=false) {
   const error=invalid && (showError || field.value.trim().length>0);
   field.setAttribute('aria-invalid',String(error));
   $('#nick-error').textContent=error ? 'Введите от 4 до 32 символов. Начните с латинской буквы. Используйте латиницу, цифры и знак _ между ними.' : '';
-  const ready=!invalid && draft.visited && $('#joined').checked;
+  const enough=Number.isSafeInteger(s.cash) && s.cash>=testFee;
+  const balance=$('#fee-balance');
+  balance.setAttribute('data-low',String(!enough));
+  balance.textContent=enough ? 'Баланс после списания · '+number(s.cash-testFee)+' ★' :
+    'Недостаточно игровых звёзд. На балансе '+number(s.cash)+' ★ из '+testFee+' ★.';
+  const ready=enough && !invalid && draft.visited && $('#joined').checked;
   $('#pay-submit').disabled=!ready;
   return ready;
 }
@@ -1359,8 +1380,8 @@ function submitWithdrawal() {
   }
   // Keep a new request distinct from earlier attempts for this same copy.
   const at=rows.reduce((t,r)=>r.id===id?Math.max(t,r.at+1):t,Date.now());
-  const request={id,i,username:nick,at,status:'pending'};
-  const next={...s,items:s.items.filter(o=>o.id!==id),withdrawals:[request,...rows]};
+  const request={id,i,username:nick,at,status:'pending',testFee,testRecipient};
+  const next={...s,cash:s.cash-testFee,items:s.items.filter(o=>o.id!==id),withdrawals:[request,...rows]};
   if(!commitWithdrawal(next,'Не удалось сохранить заявку. Подарок остался в коллекции. Проверьте доступ к хранилищу браузера.'))return;
   clearDraft();
   go(3);
@@ -1380,7 +1401,7 @@ function confirmWithdrawalCancel(id,at) {
   const back=`withdrawalHistory({focusId:${id},focusAt:${at}})`;
   show(`${closeButton(back)}<h2 id="sheet-title">Отменить вывод?</h2>
     <div class="pay-item pay-confirm">${art(request.i,true)}${requestLabel(request)}</div>
-    <p>Подарок вернётся в коллекцию с тем же номером.</p>
+    <p>Подарок вернётся в коллекцию с тем же номером.${refundableFee(request)?' Вы получите обратно '+testFee+' игровых звёзд.':''}</p>
     <div id="pay-error" class="pay-error" role="alert"></div>
     <button type="button" class="cta" onclick="cancelWithdrawal(${id},${at})">${icon('undo',17)}Вернуть в коллекцию</button>
     <button type="button" class="secondary" onclick="${back}">Оставить заявку</button>`,'payout');
@@ -1396,7 +1417,7 @@ function cancelWithdrawal(id,at) {
   }
   const items=[...s.items,{id,i:request.i}].sort((a,b)=>a.id-b.id);
   const withdrawals=rows.map(r=>r===request?{...r,status:'cancelled'}:r);
-  if(!commitWithdrawal({...s,items,withdrawals},'Не удалось отменить вывод. Заявка осталась на проверке. Попробуйте ещё раз.'))return;
+  if(!commitWithdrawal({...s,cash:s.cash+refundableFee(request),items,withdrawals},'Не удалось отменить вывод. Заявка осталась на проверке. Попробуйте ещё раз.'))return;
   render();
   withdrawalHistory({focusId:id,focusAt:at,returned:true});
 }
@@ -1413,6 +1434,7 @@ function withdrawalHistory({created=false,focusId,focusAt,returned=false}={}) {
         <span class="pay-meta">${date}</span>
         ${cancelled?`<span class="pay-status cancelled">${icon('undo',13)}Отменён</span>`:
           `<span class="pay-status">${icon('clock',13)}На проверке</span>`}
+        ${refundableFee(o)?`<small class="trial-receipt">Тест · ${testRecipient} · ${cancelled?'Возвращено +':'Списано −'}${testFee} ★</small>`:''}
         ${o.status==='pending'?`<button class="pay-cancel" type="button" onclick="confirmWithdrawalCancel(${o.id},${o.at})" aria-label="Отменить вывод подарка № ${o.id}">${icon('undo',15)}Отменить вывод</button>`:''}
         ${restored?`<small class="pay-returned" role="status">${icon('check',15)}Подарок возвращён в коллекцию</small>`:''}
       </article>`;
@@ -1826,6 +1848,7 @@ if(typeof window!=='undefined') {
       s=next;
       storedGame=raw;
       render();
+      if(modal.open && modal.className==='payout' && modal.querySelector('#pay-form'))validateWithdrawal();
       if(modal.open && modal.className==='payout' && modal.querySelector('.pay-history, .pay-confirm'))withdrawalHistory();
       if(modal.open && !busy && ['win','detail','set-page','sessions'].includes(modal.className)){
         modal.close();feedback('Коллекция обновлена в другой вкладке');
