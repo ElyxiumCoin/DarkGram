@@ -159,11 +159,20 @@ main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-beh
 .panel,.hero,.free-card,dialog{border:1px solid var(--line);border-radius:15px;background:var(--surface)}
 .hero{position:relative;isolation:isolate;overflow:hidden;padding:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--b) 24%,#15151f),#13141e 84%);border-color:color-mix(in srgb,var(--a) 22%,#21212f);box-shadow:0 8px 22px #0003}
 .hero:before{content:"";position:absolute;inset:0 0 28%;background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--a) 40%,transparent),transparent 65%);z-index:-2}
-.case-title{padding-inline:4px;position:relative;z-index:1}
+.case-title{padding-inline:2px;position:relative;z-index:1;min-height:30px}
+.case-title h2{flex:1}
+.case-fold{display:flex;align-items:center;gap:7px;position:relative;min-height:30px;letter-spacing:inherit;width:100%;text-align:left}
+.case-fold:before{content:"";position:absolute;inset:-6px 0}
+.case-fold .icon{color:var(--a);transform:rotate(-90deg);border-radius:50%;background:#08091040;width:21px;height:21px;padding:3px;flex:none}
+.case-fold[aria-expanded=false] .icon{transform:rotate(90deg)}
+.stage[hidden]{display:none}
+.stage[hidden]+.case-list{margin-top:8px}
+.case-list button:before{inset:0}
+.xp{white-space:nowrap}
 .case-title h2{font-size:clamp(17px,4.7vw,20px);letter-spacing:-.04em}
 .xp{background:#0b0b1566;font-size:11px;font-weight:700;color:var(--a);border-radius:7px;padding:4px 7px;gap:2px}
 .xp svg{fill:currentColor;stroke-width:1.2}
-.stage{display:grid;place-items:center;height:clamp(102px,17vh,154px);height:clamp(102px,min(17dvh,38vw),154px);position:relative;touch-action:pan-y;isolation:isolate;margin:0 -3px 4px}
+.stage{display:grid;place-items:center;height:clamp(95px,15vh,142px);height:clamp(95px,min(15dvh,36vw),142px);position:relative;touch-action:pan-y;isolation:isolate;margin:0 -3px 4px}
 .stage:before,.stage:after{content:"";position:absolute;z-index:-1;pointer-events:none}
 .stage:before{inset:-20% -15% -12%;background:repeating-linear-gradient(115deg,transparent 0 16px,#ffffff0a 17px,transparent 18px 26px);mask-image:radial-gradient(ellipse,#000 20%,transparent 70%)}
 .stage:after{width:51%;height:16%;bottom:6%;background:radial-gradient(ellipse,#080713de 0,transparent 68%)}
@@ -203,10 +212,10 @@ main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-beh
 .art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .art>img.loaded{opacity:1}
 .badge{position:absolute;bottom:3px;right:3px;font-size:10px;font-weight:700;background:#0c0c18e8;border:1px solid #ffffff23;border-radius:5px;padding:1px 3px;max-width:95%;overflow-wrap:anywhere}
-.card-info{padding:5px 2px 3px;display:flex;flex-direction:column;gap:2px;flex:1;width:100%}
-.card-info strong{font-size:clamp(11px,2.86vw,12px);line-height:1.2;overflow-wrap:anywhere;letter-spacing:-.025em}
+.card-info{padding:4px 1px 2px;display:flex;flex-direction:column;gap:2px;flex:1;width:100%}
+.card-info strong{font-size:clamp(11px,2.86vw,12px);line-height:1.2;overflow-wrap:anywhere;text-wrap:balance;letter-spacing:-.025em}
 .card-info small{display:flex;align-items:center;gap:3px;font-size:10.5px;line-height:1.25;margin-top:auto;color:#c8c7d4;font-weight:400}
-.card-info .exchange-value{color:#f1cb8d;margin-top:0;gap:1px;letter-spacing:-.035em}
+.card-info .exchange-value{white-space:nowrap;color:#f1cb8d;margin-top:0;gap:1px;letter-spacing:-.035em}
 .exchange-value .coin{width:12px;height:12px}
 .card-info i{width:5px;height:5px;flex:none;border-radius:50%;background:var(--r);box-shadow:0 0 5px color-mix(in srgb,var(--r) 50%,transparent)}
 .star-art{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;width:100%;background:radial-gradient(ellipse at 50% 30%,#82542e,#322125);color:#ffe6a6}
@@ -278,10 +287,17 @@ dialog h2{font-size:19px;margin:4px auto 9px}dialog>.grid{margin:9px auto}.dismi
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .case-tools{gap:5px}.quick{padding:0 6px}.quick,.series button{font-size:12px}
   .case-list{gap:3px}.hero{padding:9px 8px}.cta{font-size:13px;gap:4px}
-  .free-card{padding-inline:7px;column-gap:5px}.contents{font-size:11px}
+  .free-card{padding-inline:7px;column-gap:5px}.contents{font-size:11px}.contents .icon{display:none}
   .free-open{font-size:12px;gap:3px}.inline-xp{font-size:10px;padding-left:3px}
   .star-chances div{font-size:12px;gap:2px}.star-chances small{margin-left:2px}
   .level{grid-template-columns:64px minmax(0,1fr);gap:3px 7px}
+}
+@media(max-width:355px){
+  .brand{font-size:16px;gap:3px}.brand svg{width:20px}
+  #wallet{font-size:12px;padding-inline:4px}.account{gap:4px}
+  .case-title h2{font-size:16px}
+  .free-open{padding-inline:3px;flex-wrap:wrap}
+  .cta .coin{width:17px;height:17px}
 }
 @media(max-height:680px){
   .bar{min-height:43px}.screen{padding-top:6px}.case-tools{margin-bottom:6px}
@@ -334,1010 +350,190 @@ const starImage = "data:image/webp;base64,UklGRrwOAABXRUJQVlA4WAoAAAAQAAAAqQAAqQ
 const coin = '<img class="coin" width="20" height="20" src="'+starImage+'" alt="★">';
 
 const gifts = [
-  {
-    "name": "Cookie Heart",
-    "slug": "cookieheart",
-    "price": 9
-  },
-  {
-    "name": "Ion Gem",
-    "slug": "iongem",
-    "price": 109
-  },
-  {
-    "name": "Crystal Ball",
-    "slug": "crystalball",
-    "price": 24
-  },
-  {
-    "name": "Eternal Rose",
-    "slug": "eternalrose",
-    "price": 45
-  },
-  {
-    "name": "Diamond Ring",
-    "slug": "diamondring",
-    "price": 58
-  },
-  {
-    "name": "Durov’s Cap",
-    "slug": "durovscap",
-    "price": 549
-  },
-  {
-    "name": "Neko Helmet",
-    "slug": "nekohelmet",
-    "price": 58
-  },
-  {
-    "name": "Jelly Bunny",
-    "slug": "jellybunny",
-    "price": 15
-  },
-  {
-    "name": "Toy Bear",
-    "slug": "toybear",
-    "price": 48
-  },
-  {
-    "name": "Candy Cane",
-    "slug": "candycane",
-    "price": 8
-  },
-  {
-    "name": "Desk Calendar",
-    "slug": "deskcalendar",
-    "price": 9
-  },
-  {
-    "name": "Hanging Star",
-    "slug": "hangingstar",
-    "price": 14
-  },
-  {
-    "name": "Snow Globe",
-    "slug": "snowglobe",
-    "price": 14
-  },
-  {
-    "name": "Sakura Flower",
-    "slug": "sakuraflower",
-    "price": 15
-  },
-  {
-    "name": "Electric Skull",
-    "slug": "electricskull",
-    "price": 49
-  },
-  {
-    "name": "Light Sword",
-    "slug": "lightsword",
-    "price": 10
-  },
-  {
-    "name": "Magic Potion",
-    "slug": "magicpotion",
-    "price": 83
-  },
-  {
-    "name": "Astral Shard",
-    "slug": "astralshard",
-    "price": 199
-  },
-  {
-    "name": "Genie Lamp",
-    "slug": "genielamp",
-    "price": 58
-  },
-  {
-    "name": "Plush Pepe",
-    "slug": "plushpepe",
-    "price": 8888
-  },
-  {
-    "name": "Heart Locket",
-    "slug": "heartlocket",
-    "price": 1778
-  },
-  {
-    "name": "Precious Peach",
-    "slug": "preciouspeach",
-    "price": 388
-  },
-  {
-    "name": "Loot Bag",
-    "slug": "lootbag",
-    "price": 189
-  },
-  {
-    "name": "Swiss Watch",
-    "slug": "swisswatch",
-    "price": 85
-  },
-  {
-    "name": "Ginger Cookie",
-    "slug": "gingercookie",
-    "price": 9
-  },
-  {
-    "name": "Ice Cream",
-    "slug": "icecream",
-    "price": 8
-  },
-  {
-    "name": "Homemade Cake",
-    "slug": "homemadecake",
-    "price": 9
-  },
-  {
-    "name": "Easter Egg",
-    "slug": "easteregg",
-    "price": 8
-  },
-  {
-    "name": "Berry Box",
-    "slug": "berrybox",
-    "price": 15
-  },
-  {
-    "name": "Pet Snake",
-    "slug": "petsnake",
-    "price": 8
-  },
-  {
-    "name": "Lol Pop",
-    "slug": "lolpop",
-    "price": 8
-  },
-  {
-    "name": "Lunar Snake",
-    "slug": "lunarsnake",
-    "price": 8
-  },
-  {
-    "name": "Love Potion",
-    "slug": "lovepotion",
-    "price": 25
-  },
-  {
-    "name": "Hypno Lollipop",
-    "slug": "hypnolollipop",
-    "price": 8
-  },
-  {
-    "name": "Moon Pendant",
-    "slug": "moonpendant",
-    "price": 10
-  },
-  {
-    "name": "Flying Broom",
-    "slug": "flyingbroom",
-    "price": 19
-  },
-  {
-    "name": "Skull Flower",
-    "slug": "skullflower",
-    "price": 17
-  },
-  {
-    "name": "Evil Eye",
-    "slug": "evileye",
-    "price": 14
-  },
-  {
-    "name": "Stellar Rocket",
-    "slug": "stellarrocket",
-    "price": 8
-  },
-  {
-    "name": "Spy Agaric",
-    "slug": "spyagaric",
-    "price": 11
-  },
-  {
-    "name": "Heroic Helmet",
-    "slug": "heroichelmet",
-    "price": 260
-  },
-  {
-    "name": "Mini Oscar",
-    "slug": "minioscar",
-    "price": 121
-  },
-  {
-    "name": "Mighty Arm",
-    "slug": "mightyarm",
-    "price": 184
-  },
-  {
-    "name": "Durov’s Glasses",
-    "slug": "durovsglasses",
-    "price": 255
-  },
-  {
-    "name": "Perfume Bottle",
-    "slug": "perfumebottle",
-    "price": 140
-  },
-  {
-    "name": "Nail Bracelet",
-    "slug": "nailbracelet",
-    "price": 170
-  },
-  {
-    "name": "Scared Cat",
-    "slug": "scaredcat",
-    "price": 323
-  },
-  {
-    "name": "Gem Signet",
-    "slug": "gemsignet",
-    "price": 105
-  },
-  {
-    "name": "Clover Pin",
-    "slug": "cloverpin",
-    "price": 9
-  },
-  {
-    "name": "Pretty Posy",
-    "slug": "prettyposy",
-    "price": 9
-  },
-  {
-    "name": "Bunny Muffin",
-    "slug": "bunnymuffin",
-    "price": 14
-  },
-  {
-    "name": "Spring Basket",
-    "slug": "springbasket",
-    "price": 10
-  },
-  {
-    "name": "Holiday Drink",
-    "slug": "holidaydrink",
-    "price": 8
-  },
-  {
-    "name": "Mousse Cake",
-    "slug": "moussecake",
-    "price": 9
-  },
-  {
-    "name": "Bow Tie",
-    "slug": "bowtie",
-    "price": 9
-  },
-  {
-    "name": "Jolly Chimp",
-    "slug": "jollychimp",
-    "price": 12
-  },
-  {
-    "name": "Record Player",
-    "slug": "recordplayer",
-    "price": 20
-  },
-  {
-    "name": "Input Key",
-    "slug": "inputkey",
-    "price": 11
-  },
-  {
-    "name": "Fine Pen",
-    "slug": "finepen",
-    "price": 13
-  },
-  {
-    "name": "Tama Gadget",
-    "slug": "tamagadget",
-    "price": 8
-  },
-  {
-    "name": "Star Notepad",
-    "slug": "starnotepad",
-    "price": 8
-  },
-  {
-    "name": "Party Sparkler",
-    "slug": "partysparkler",
-    "price": 9
-  },
-  {
-    "name": "Ionic Dryer",
-    "slug": "ionicdryer",
-    "price": 25
-  },
-  {
-    "name": "Restless Jar",
-    "slug": "restlessjar",
-    "price": 9
-  },
-  {
-    "name": "Timeless Book",
-    "slug": "timelessbook",
-    "price": 8
-  },
-  {
-    "name": "Myth Mask",
-    "slug": "mythmask",
-    "price": 14
-  },
-  {
-    "name": "Eternal Candle",
-    "slug": "eternalcandle",
-    "price": 10
-  },
-  {
-    "name": "Hex Pot",
-    "slug": "hexpot",
-    "price": 8
-  },
-  {
-    "name": "Faith Amulet",
-    "slug": "faithamulet",
-    "price": 10
-  },
-  {
-    "name": "Witch Hat",
-    "slug": "witchhat",
-    "price": 9
-  },
-  {
-    "name": "Voodoo Doll",
-    "slug": "voodoodoll",
-    "price": 63
-  },
-  {
-    "name": "Rare Bird",
-    "slug": "rarebird",
-    "price": 40
-  },
-  {
-    "name": "Snow Mittens",
-    "slug": "snowmittens",
-    "price": 12
-  },
-  {
-    "name": "Chill Flame",
-    "slug": "chillflame",
-    "price": 8
-  },
-  {
-    "name": "Winter Wreath",
-    "slug": "winterwreath",
-    "price": 9
-  },
-  {
-    "name": "Jingle Bells",
-    "slug": "jinglebells",
-    "price": 15
-  },
-  {
-    "name": "Sleigh Bell",
-    "slug": "sleighbell",
-    "price": 16
-  },
-  {
-    "name": "Santa Hat",
-    "slug": "santahat",
-    "price": 12
-  },
-  {
-    "name": "Spiced Wine",
-    "slug": "spicedwine",
-    "price": 8
-  },
-  {
-    "name": "Xmas Stocking",
-    "slug": "xmasstocking",
-    "price": 8
-  },
-  {
-    "name": "Lucky Locket",
-    "slug": "luckylocket",
-    "price": 20
-  },
-  {
-    "name": "Mirage Lamp",
-    "slug": "miragelamp",
-    "price": 8
-  },
-  {
-    "name": "Money Pot",
-    "slug": "moneypot",
-    "price": 8
-  },
-  {
-    "name": "Artisan Brick",
-    "slug": "artisanbrick",
-    "price": 100
-  },
-  {
-    "name": "Victory Medal",
-    "slug": "victorymedal",
-    "price": 8
-  },
-  {
-    "name": "Signet Ring",
-    "slug": "signetring",
-    "price": 55
-  },
-  {
-    "name": "Bonded Ring",
-    "slug": "bondedring",
-    "price": 63
-  },
-  {
-    "name": "Vintage Cigar",
-    "slug": "vintagecigar",
-    "price": 72
-  },
-  {
-    "name": "Trapped Heart",
-    "slug": "trappedheart",
-    "price": 28
-  },
-  {
-    "name": "Mad Pumpkin",
-    "slug": "madpumpkin",
-    "price": 19
-  },
-  {
-    "name": "Jester Hat",
-    "slug": "jesterhat",
-    "price": 8
-  },
-  {
-    "name": "Snake Box",
-    "slug": "snakebox",
-    "price": 8
-  },
-  {
-    "name": "Sharp Tongue",
-    "slug": "sharptongue",
-    "price": 85
-  },
-  {
-    "name": "Kissed Frog",
-    "slug": "kissedfrog",
-    "price": 95
-  },
-  {
-    "name": "Jack-in-the-Box",
-    "slug": "jackinthebox",
-    "price": 8
-  },
-  {
-    "name": "Love Candle",
-    "slug": "lovecandle",
-    "price": 17
-  },
-  {
-    "name": "Liberty Figure",
-    "slug": "libertyfigure",
-    "price": 11
-  },
-  {
-    "name": "Pool Float",
-    "slug": "poolfloat",
-    "price": 8
-  },
-  {
-    "name": "Mood Pack",
-    "slug": "moodpack",
-    "price": 8
-  },
-  {
-    "name": "Cookie Heart №2",
-    "slug": "cookieheart",
-    "price": 9,
-    "edition": 2
-  },
-  {
-    "name": "Jelly Bunny №2",
-    "slug": "jellybunny",
-    "price": 15,
-    "edition": 2
-  },
-  {
-    "name": "Surge Board",
-    "slug": "surgeboard",
-    "price": 11
-  },
-  {
-    "name": "Low Rider",
-    "slug": "lowrider",
-    "price": 109
-  },
-  {
-    "name": "Swag Bag",
-    "slug": "swagbag",
-    "price": 9
-  },
-  {
-    "name": "Eternal Rose №2",
-    "slug": "eternalrose",
-    "price": 45,
-    "edition": 2
-  },
-  {
-    "name": "Neko Helmet №2",
-    "slug": "nekohelmet",
-    "price": 58,
-    "edition": 2
-  },
-  {
-    "name": "Algorithm Cup",
-    "slug": "algorithmcup",
-    "price": 3000
-  },
-  {
-    "name": "Intelligence Cup",
-    "slug": "intelligencecup",
-    "price": 2750
-  },
-  {
-    "name": "Resistance Dog",
-    "slug": "resistancedog",
-    "price": 600
-  },
-  {
-    "name": "UFC Strike",
-    "slug": "ufcstrike",
-    "price": 29
-  },
-  {
-    "name": "Toy Bear №2",
-    "slug": "toybear",
-    "price": 48,
-    "edition": 2
-  },
-  {
-    "name": "Big Year",
-    "slug": "bigyear",
-    "price": 8
-  },
-  {
-    "name": "B-Day Candle",
-    "slug": "bdaycandle",
-    "price": 8
-  },
-  {
-    "name": "Fresh Socks",
-    "slug": "freshsocks",
-    "price": 9
-  },
-  {
-    "name": "Snow Mittens №2",
-    "slug": "snowmittens",
-    "price": 12,
-    "edition": 2
-  },
-  {
-    "name": "Chill Flame №2",
-    "slug": "chillflame",
-    "price": 8,
-    "edition": 2
-  },
-  {
-    "name": "Top Hat",
-    "slug": "tophat",
-    "price": 16
-  },
-  {
-    "name": "Westside Sign",
-    "slug": "westsidesign",
-    "price": 168
-  },
-  {
-    "name": "Snoop Cigar",
-    "slug": "snoopcigar",
-    "price": 25
-  },
-  {
-    "name": "Lucky Locket №2",
-    "slug": "luckylocket",
-    "price": 20,
-    "edition": 2
-  },
-  {
-    "name": "Mirage Lamp №2",
-    "slug": "miragelamp",
-    "price": 8,
-    "edition": 2
-  },
-  {
-    "name": "Bling Binky",
-    "slug": "blingbinky",
-    "price": 39
-  },
-  {
-    "name": "Sky Stilettos",
-    "slug": "skystilettos",
-    "price": 35
-  },
-  {
-    "name": "Snoop Dogg",
-    "slug": "snoopdogg",
-    "price": 10
-  },
-  {
-    "name": "Khabib’s Papakha",
-    "slug": "khabibspapakha",
-    "price": 45
-  },
-  {
-    "name": "Trapped Heart №2",
-    "slug": "trappedheart",
-    "price": 28,
-    "edition": 2
-  },
-  {
-    "name": "Whip Cupcake",
-    "slug": "whipcupcake",
-    "price": 8
-  },
-  {
-    "name": "Happy Brownie",
-    "slug": "happybrownie",
-    "price": 8
-  },
-  {
-    "name": "Instant Ramen",
-    "slug": "instantramen",
-    "price": 8
-  },
-  {
-    "name": "Clover Pin №2",
-    "slug": "cloverpin",
-    "price": 9,
-    "edition": 2
-  },
-  {
-    "name": "Pretty Posy №2",
-    "slug": "prettyposy",
-    "price": 9,
-    "edition": 2
-  },
-  {
-    "name": "Joyful Bundle",
-    "slug": "joyfulbundle",
-    "price": 14
-  },
-  {
-    "name": "Lush Bouquet",
-    "slug": "lushbouquet",
-    "price": 12
-  },
-  {
-    "name": "Valentine Box",
-    "slug": "valentinebox",
-    "price": 21
-  },
-  {
-    "name": "Record Player №2",
-    "slug": "recordplayer",
-    "price": 20,
-    "edition": 2
-  },
-  {
-    "name": "Input Key №2",
-    "slug": "inputkey",
-    "price": 11,
-    "edition": 2
-  },
-  {
-    "name": "Cupid Charm",
-    "slug": "cupidcharm",
-    "price": 35
-  },
-  {
-    "name": "Hoarse Horse",
-    "slug": "hoarsehorse",
-    "price": 149
-  },
-  {
-    "name": "Vice Cream",
-    "slug": "vicecream",
-    "price": 8
-  },
-  {
-    "name": "Timeless Book №2",
-    "slug": "timelessbook",
-    "price": 8,
-    "edition": 2
-  },
-  {
-    "name": "Myth Mask №2",
-    "slug": "mythmask",
-    "price": 14,
-    "edition": 2
-  }
+  {"name":"Cookie Heart","slug":"cookieheart","price":9},
+  {"name":"Ion Gem","slug":"iongem","price":109},
+  {"name":"Crystal Ball","slug":"crystalball","price":24},
+  {"name":"Eternal Rose","slug":"eternalrose","price":45},
+  {"name":"Diamond Ring","slug":"diamondring","price":58},
+  {"name":"Durov’s Cap","slug":"durovscap","price":549},
+  {"name":"Neko Helmet","slug":"nekohelmet","price":58},
+  {"name":"Jelly Bunny","slug":"jellybunny","price":15},
+  {"name":"Toy Bear","slug":"toybear","price":48},
+  {"name":"Candy Cane","slug":"candycane","price":8},
+  {"name":"Desk Calendar","slug":"deskcalendar","price":9},
+  {"name":"Hanging Star","slug":"hangingstar","price":14},
+  {"name":"Snow Globe","slug":"snowglobe","price":14},
+  {"name":"Sakura Flower","slug":"sakuraflower","price":15},
+  {"name":"Electric Skull","slug":"electricskull","price":49},
+  {"name":"Light Sword","slug":"lightsword","price":10},
+  {"name":"Magic Potion","slug":"magicpotion","price":83},
+  {"name":"Astral Shard","slug":"astralshard","price":199},
+  {"name":"Genie Lamp","slug":"genielamp","price":58},
+  {"name":"Plush Pepe","slug":"plushpepe","price":8888},
+  {"name":"Heart Locket","slug":"heartlocket","price":1778},
+  {"name":"Precious Peach","slug":"preciouspeach","price":388},
+  {"name":"Loot Bag","slug":"lootbag","price":189},
+  {"name":"Swiss Watch","slug":"swisswatch","price":85},
+  {"name":"Ginger Cookie","slug":"gingercookie","price":9},
+  {"name":"Ice Cream","slug":"icecream","price":8},
+  {"name":"Homemade Cake","slug":"homemadecake","price":9},
+  {"name":"Easter Egg","slug":"easteregg","price":8},
+  {"name":"Berry Box","slug":"berrybox","price":15},
+  {"name":"Pet Snake","slug":"petsnake","price":8},
+  {"name":"Lol Pop","slug":"lolpop","price":8},
+  {"name":"Lunar Snake","slug":"lunarsnake","price":8},
+  {"name":"Love Potion","slug":"lovepotion","price":25},
+  {"name":"Hypno Lollipop","slug":"hypnolollipop","price":8},
+  {"name":"Moon Pendant","slug":"moonpendant","price":10},
+  {"name":"Flying Broom","slug":"flyingbroom","price":19},
+  {"name":"Skull Flower","slug":"skullflower","price":17},
+  {"name":"Evil Eye","slug":"evileye","price":14},
+  {"name":"Stellar Rocket","slug":"stellarrocket","price":8},
+  {"name":"Spy Agaric","slug":"spyagaric","price":11},
+  {"name":"Heroic Helmet","slug":"heroichelmet","price":260},
+  {"name":"Mini Oscar","slug":"minioscar","price":121},
+  {"name":"Mighty Arm","slug":"mightyarm","price":184},
+  {"name":"Durov’s Glasses","slug":"durovsglasses","price":255},
+  {"name":"Perfume Bottle","slug":"perfumebottle","price":140},
+  {"name":"Nail Bracelet","slug":"nailbracelet","price":170},
+  {"name":"Scared Cat","slug":"scaredcat","price":323},
+  {"name":"Gem Signet","slug":"gemsignet","price":105},
+  {"name":"Clover Pin","slug":"cloverpin","price":9},
+  {"name":"Pretty Posy","slug":"prettyposy","price":9},
+  {"name":"Bunny Muffin","slug":"bunnymuffin","price":14},
+  {"name":"Spring Basket","slug":"springbasket","price":10},
+  {"name":"Holiday Drink","slug":"holidaydrink","price":8},
+  {"name":"Mousse Cake","slug":"moussecake","price":9},
+  {"name":"Bow Tie","slug":"bowtie","price":9},
+  {"name":"Jolly Chimp","slug":"jollychimp","price":12},
+  {"name":"Record Player","slug":"recordplayer","price":20},
+  {"name":"Input Key","slug":"inputkey","price":11},
+  {"name":"Fine Pen","slug":"finepen","price":13},
+  {"name":"Tama Gadget","slug":"tamagadget","price":8},
+  {"name":"Star Notepad","slug":"starnotepad","price":8},
+  {"name":"Party Sparkler","slug":"partysparkler","price":9},
+  {"name":"Ionic Dryer","slug":"ionicdryer","price":25},
+  {"name":"Restless Jar","slug":"restlessjar","price":9},
+  {"name":"Timeless Book","slug":"timelessbook","price":8},
+  {"name":"Myth Mask","slug":"mythmask","price":14},
+  {"name":"Eternal Candle","slug":"eternalcandle","price":10},
+  {"name":"Hex Pot","slug":"hexpot","price":8},
+  {"name":"Faith Amulet","slug":"faithamulet","price":10},
+  {"name":"Witch Hat","slug":"witchhat","price":9},
+  {"name":"Voodoo Doll","slug":"voodoodoll","price":63},
+  {"name":"Rare Bird","slug":"rarebird","price":40},
+  {"name":"Snow Mittens","slug":"snowmittens","price":12},
+  {"name":"Chill Flame","slug":"chillflame","price":8},
+  {"name":"Winter Wreath","slug":"winterwreath","price":9},
+  {"name":"Jingle Bells","slug":"jinglebells","price":15},
+  {"name":"Sleigh Bell","slug":"sleighbell","price":16},
+  {"name":"Santa Hat","slug":"santahat","price":12},
+  {"name":"Spiced Wine","slug":"spicedwine","price":8},
+  {"name":"Xmas Stocking","slug":"xmasstocking","price":8},
+  {"name":"Lucky Locket","slug":"luckylocket","price":20},
+  {"name":"Mirage Lamp","slug":"miragelamp","price":8},
+  {"name":"Money Pot","slug":"moneypot","price":8},
+  {"name":"Artisan Brick","slug":"artisanbrick","price":100},
+  {"name":"Victory Medal","slug":"victorymedal","price":8},
+  {"name":"Signet Ring","slug":"signetring","price":55},
+  {"name":"Bonded Ring","slug":"bondedring","price":63},
+  {"name":"Vintage Cigar","slug":"vintagecigar","price":72},
+  {"name":"Trapped Heart","slug":"trappedheart","price":28},
+  {"name":"Mad Pumpkin","slug":"madpumpkin","price":19},
+  {"name":"Jester Hat","slug":"jesterhat","price":8},
+  {"name":"Snake Box","slug":"snakebox","price":8},
+  {"name":"Sharp Tongue","slug":"sharptongue","price":85},
+  {"name":"Kissed Frog","slug":"kissedfrog","price":95},
+  {"name":"Jack-in-the-Box","slug":"jackinthebox","price":8},
+  {"name":"Love Candle","slug":"lovecandle","price":17},
+  {"name":"Liberty Figure","slug":"libertyfigure","price":11},
+  {"name":"Pool Float","slug":"poolfloat","price":8},
+  {"name":"Mood Pack","slug":"moodpack","price":8},
+  {"name":"Cookie Heart №2","slug":"cookieheart","price":9,"edition":2},
+  {"name":"Jelly Bunny №2","slug":"jellybunny","price":15,"edition":2},
+  {"name":"Surge Board","slug":"surgeboard","price":11},
+  {"name":"Low Rider","slug":"lowrider","price":109},
+  {"name":"Swag Bag","slug":"swagbag","price":9},
+  {"name":"Eternal Rose №2","slug":"eternalrose","price":45,"edition":2},
+  {"name":"Neko Helmet №2","slug":"nekohelmet","price":58,"edition":2},
+  {"name":"Algorithm Cup","slug":"algorithmcup","price":3000},
+  {"name":"Intelligence Cup","slug":"intelligencecup","price":2750},
+  {"name":"Resistance Dog","slug":"resistancedog","price":600},
+  {"name":"UFC Strike","slug":"ufcstrike","price":29},
+  {"name":"Toy Bear №2","slug":"toybear","price":48,"edition":2},
+  {"name":"Big Year","slug":"bigyear","price":8},
+  {"name":"B-Day Candle","slug":"bdaycandle","price":8},
+  {"name":"Fresh Socks","slug":"freshsocks","price":9},
+  {"name":"Snow Mittens №2","slug":"snowmittens","price":12,"edition":2},
+  {"name":"Chill Flame №2","slug":"chillflame","price":8,"edition":2},
+  {"name":"Top Hat","slug":"tophat","price":16},
+  {"name":"Westside Sign","slug":"westsidesign","price":168},
+  {"name":"Snoop Cigar","slug":"snoopcigar","price":25},
+  {"name":"Lucky Locket №2","slug":"luckylocket","price":20,"edition":2},
+  {"name":"Mirage Lamp №2","slug":"miragelamp","price":8,"edition":2},
+  {"name":"Bling Binky","slug":"blingbinky","price":39},
+  {"name":"Sky Stilettos","slug":"skystilettos","price":35},
+  {"name":"Snoop Dogg","slug":"snoopdogg","price":10},
+  {"name":"Khabib’s Papakha","slug":"khabibspapakha","price":45},
+  {"name":"Trapped Heart №2","slug":"trappedheart","price":28,"edition":2},
+  {"name":"Whip Cupcake","slug":"whipcupcake","price":8},
+  {"name":"Happy Brownie","slug":"happybrownie","price":8},
+  {"name":"Instant Ramen","slug":"instantramen","price":8},
+  {"name":"Clover Pin №2","slug":"cloverpin","price":9,"edition":2},
+  {"name":"Pretty Posy №2","slug":"prettyposy","price":9,"edition":2},
+  {"name":"Joyful Bundle","slug":"joyfulbundle","price":14},
+  {"name":"Lush Bouquet","slug":"lushbouquet","price":12},
+  {"name":"Valentine Box","slug":"valentinebox","price":21},
+  {"name":"Record Player №2","slug":"recordplayer","price":20,"edition":2},
+  {"name":"Input Key №2","slug":"inputkey","price":11,"edition":2},
+  {"name":"Cupid Charm","slug":"cupidcharm","price":35},
+  {"name":"Hoarse Horse","slug":"hoarsehorse","price":149},
+  {"name":"Vice Cream","slug":"vicecream","price":8},
+  {"name":"Timeless Book №2","slug":"timelessbook","price":8,"edition":2},
+  {"name":"Myth Mask №2","slug":"mythmask","price":14,"edition":2}
 ];
 const starterGiftOffset = gifts.length;
 gifts.push(...[
-  {
-    "name": "Candy Cane №2",
-    "slug": "candycane",
-    "price": 8,
-    "edition": 2,
-    "exchange": 5
-  },
-  {
-    "name": "Ice Cream №2",
-    "slug": "icecream",
-    "price": 8,
-    "edition": 2,
-    "exchange": 5
-  },
-  {
-    "name": "Lol Pop №2",
-    "slug": "lolpop",
-    "price": 8,
-    "edition": 2,
-    "exchange": 5
-  },
-  {
-    "name": "Ginger Cookie №2",
-    "slug": "gingercookie",
-    "price": 9,
-    "edition": 2,
-    "exchange": 8
-  },
-  {
-    "name": "Homemade Cake №2",
-    "slug": "homemadecake",
-    "price": 9,
-    "edition": 2,
-    "exchange": 8
-  },
-  {
-    "name": "Bunny Muffin №2",
-    "slug": "bunnymuffin",
-    "price": 14,
-    "edition": 2,
-    "exchange": 13
-  },
-  {
-    "name": "Berry Box №2",
-    "slug": "berrybox",
-    "price": 15,
-    "edition": 2,
-    "exchange": 19
-  },
-  {
-    "name": "Valentine Box №2",
-    "slug": "valentinebox",
-    "price": 21,
-    "edition": 2,
-    "exchange": 35
-  },
-  {
-    "name": "Pool Float №2",
-    "slug": "poolfloat",
-    "price": 8,
-    "edition": 2,
-    "exchange": 12
-  },
-  {
-    "name": "Pet Snake №2",
-    "slug": "petsnake",
-    "price": 8,
-    "edition": 2,
-    "exchange": 12
-  },
-  {
-    "name": "Spring Basket №2",
-    "slug": "springbasket",
-    "price": 10,
-    "edition": 2,
-    "exchange": 18
-  },
-  {
-    "name": "Surge Board №2",
-    "slug": "surgeboard",
-    "price": 11,
-    "edition": 2,
-    "exchange": 22
-  },
-  {
-    "name": "Lush Bouquet №2",
-    "slug": "lushbouquet",
-    "price": 12,
-    "edition": 2,
-    "exchange": 28
-  },
-  {
-    "name": "Sakura Flower №2",
-    "slug": "sakuraflower",
-    "price": 15,
-    "edition": 2,
-    "exchange": 39
-  },
-  {
-    "name": "Rare Bird №2",
-    "slug": "rarebird",
-    "price": 40,
-    "edition": 2,
-    "exchange": 62
-  },
-  {
-    "name": "Precious Peach №2",
-    "slug": "preciouspeach",
-    "price": 388,
-    "edition": 2,
-    "exchange": 130
-  },
-  {
-    "name": "Stellar Rocket №2",
-    "slug": "stellarrocket",
-    "price": 8,
-    "edition": 2,
-    "exchange": 18
-  },
-  {
-    "name": "Tama Gadget №2",
-    "slug": "tamagadget",
-    "price": 8,
-    "edition": 2,
-    "exchange": 18
-  },
-  {
-    "name": "Party Sparkler №2",
-    "slug": "partysparkler",
-    "price": 9,
-    "edition": 2,
-    "exchange": 30
-  },
-  {
-    "name": "Light Sword №2",
-    "slug": "lightsword",
-    "price": 10,
-    "edition": 2,
-    "exchange": 37
-  },
-  {
-    "name": "Hanging Star №2",
-    "slug": "hangingstar",
-    "price": 14,
-    "edition": 2,
-    "exchange": 55
-  },
-  {
-    "name": "Ionic Dryer №2",
-    "slug": "ionicdryer",
-    "price": 25,
-    "edition": 2,
-    "exchange": 74
-  },
-  {
-    "name": "Electric Skull №2",
-    "slug": "electricskull",
-    "price": 49,
-    "edition": 2,
-    "exchange": 105
-  },
-  {
-    "name": "Low Rider №2",
-    "slug": "lowrider",
-    "price": 109,
-    "edition": 2,
-    "exchange": 186
-  },
-  {
-    "name": "Hex Pot №2",
-    "slug": "hexpot",
-    "price": 8,
-    "edition": 2,
-    "exchange": 25
-  },
-  {
-    "name": "Lunar Snake №2",
-    "slug": "lunarsnake",
-    "price": 8,
-    "edition": 2,
-    "exchange": 25
-  },
-  {
-    "name": "Witch Hat №2",
-    "slug": "witchhat",
-    "price": 9,
-    "edition": 2,
-    "exchange": 42
-  },
-  {
-    "name": "Moon Pendant №2",
-    "slug": "moonpendant",
-    "price": 10,
-    "edition": 2,
-    "exchange": 55
-  },
-  {
-    "name": "Evil Eye №2",
-    "slug": "evileye",
-    "price": 14,
-    "edition": 2,
-    "exchange": 71
-  },
-  {
-    "name": "Crystal Ball №2",
-    "slug": "crystalball",
-    "price": 24,
-    "edition": 2,
-    "exchange": 94
-  },
-  {
-    "name": "Love Potion №2",
-    "slug": "lovepotion",
-    "price": 25,
-    "edition": 2,
-    "exchange": 157
-  },
-  {
-    "name": "Magic Potion №2",
-    "slug": "magicpotion",
-    "price": 83,
-    "edition": 2,
-    "exchange": 266
-  },
-  {
-    "name": "Victory Medal №2",
-    "slug": "victorymedal",
-    "price": 8,
-    "edition": 2,
-    "exchange": 32
-  },
-  {
-    "name": "Money Pot №2",
-    "slug": "moneypot",
-    "price": 8,
-    "edition": 2,
-    "exchange": 32
-  },
-  {
-    "name": "Faith Amulet №2",
-    "slug": "faithamulet",
-    "price": 10,
-    "edition": 2,
-    "exchange": 54
-  },
-  {
-    "name": "Liberty Figure №2",
-    "slug": "libertyfigure",
-    "price": 11,
-    "edition": 2,
-    "exchange": 67
-  },
-  {
-    "name": "Signet Ring №2",
-    "slug": "signetring",
-    "price": 55,
-    "edition": 2,
-    "exchange": 90
-  },
-  {
-    "name": "Diamond Ring №2",
-    "slug": "diamondring",
-    "price": 58,
-    "edition": 2,
-    "exchange": 133
-  },
-  {
-    "name": "Swiss Watch №2",
-    "slug": "swisswatch",
-    "price": 85,
-    "edition": 2,
-    "exchange": 195
-  },
-  {
-    "name": "Ion Gem №2",
-    "slug": "iongem",
-    "price": 109,
-    "edition": 2,
-    "exchange": 338
-  }
+  {"name":"Candy Cane №2","slug":"candycane","price":8,"edition":2,"exchange":5},
+  {"name":"Ice Cream №2","slug":"icecream","price":8,"edition":2,"exchange":5},
+  {"name":"Lol Pop №2","slug":"lolpop","price":8,"edition":2,"exchange":5},
+  {"name":"Ginger Cookie №2","slug":"gingercookie","price":9,"edition":2,"exchange":8},
+  {"name":"Homemade Cake №2","slug":"homemadecake","price":9,"edition":2,"exchange":8},
+  {"name":"Bunny Muffin №2","slug":"bunnymuffin","price":14,"edition":2,"exchange":13},
+  {"name":"Berry Box №2","slug":"berrybox","price":15,"edition":2,"exchange":19},
+  {"name":"Valentine Box №2","slug":"valentinebox","price":21,"edition":2,"exchange":35},
+  {"name":"Pool Float №2","slug":"poolfloat","price":8,"edition":2,"exchange":12},
+  {"name":"Pet Snake №2","slug":"petsnake","price":8,"edition":2,"exchange":12},
+  {"name":"Spring Basket №2","slug":"springbasket","price":10,"edition":2,"exchange":18},
+  {"name":"Surge Board №2","slug":"surgeboard","price":11,"edition":2,"exchange":22},
+  {"name":"Lush Bouquet №2","slug":"lushbouquet","price":12,"edition":2,"exchange":28},
+  {"name":"Sakura Flower №2","slug":"sakuraflower","price":15,"edition":2,"exchange":39},
+  {"name":"Rare Bird №2","slug":"rarebird","price":40,"edition":2,"exchange":62},
+  {"name":"Precious Peach №2","slug":"preciouspeach","price":388,"edition":2,"exchange":130},
+  {"name":"Stellar Rocket №2","slug":"stellarrocket","price":8,"edition":2,"exchange":18},
+  {"name":"Tama Gadget №2","slug":"tamagadget","price":8,"edition":2,"exchange":18},
+  {"name":"Party Sparkler №2","slug":"partysparkler","price":9,"edition":2,"exchange":30},
+  {"name":"Light Sword №2","slug":"lightsword","price":10,"edition":2,"exchange":37},
+  {"name":"Hanging Star №2","slug":"hangingstar","price":14,"edition":2,"exchange":55},
+  {"name":"Ionic Dryer №2","slug":"ionicdryer","price":25,"edition":2,"exchange":74},
+  {"name":"Electric Skull №2","slug":"electricskull","price":49,"edition":2,"exchange":105},
+  {"name":"Low Rider №2","slug":"lowrider","price":109,"edition":2,"exchange":186},
+  {"name":"Hex Pot №2","slug":"hexpot","price":8,"edition":2,"exchange":25},
+  {"name":"Lunar Snake №2","slug":"lunarsnake","price":8,"edition":2,"exchange":25},
+  {"name":"Witch Hat №2","slug":"witchhat","price":9,"edition":2,"exchange":42},
+  {"name":"Moon Pendant №2","slug":"moonpendant","price":10,"edition":2,"exchange":55},
+  {"name":"Evil Eye №2","slug":"evileye","price":14,"edition":2,"exchange":71},
+  {"name":"Crystal Ball №2","slug":"crystalball","price":24,"edition":2,"exchange":94},
+  {"name":"Love Potion №2","slug":"lovepotion","price":25,"edition":2,"exchange":157},
+  {"name":"Magic Potion №2","slug":"magicpotion","price":83,"edition":2,"exchange":266},
+  {"name":"Victory Medal №2","slug":"victorymedal","price":8,"edition":2,"exchange":32},
+  {"name":"Money Pot №2","slug":"moneypot","price":8,"edition":2,"exchange":32},
+  {"name":"Faith Amulet №2","slug":"faithamulet","price":10,"edition":2,"exchange":54},
+  {"name":"Liberty Figure №2","slug":"libertyfigure","price":11,"edition":2,"exchange":67},
+  {"name":"Signet Ring №2","slug":"signetring","price":55,"edition":2,"exchange":90},
+  {"name":"Diamond Ring №2","slug":"diamondring","price":58,"edition":2,"exchange":133},
+  {"name":"Swiss Watch №2","slug":"swisswatch","price":85,"edition":2,"exchange":195},
+  {"name":"Ion Gem №2","slug":"iongem","price":109,"edition":2,"exchange":338}
 ]);
 const names = gifts.map(gift => gift.name);
 let marketDate = "2026-12-11";
@@ -1524,7 +720,7 @@ function chooseCase(i, direction = Math.sign(i-c)) {
   c=i;
   n=1;
   render();
-  enterSurface($('.stage .box'),18*direction);
+  if (!$('.stage').hidden) enterSurface($('.stage .box'),18*direction);
 }
 function switchCase(delta) {
   const {start,end} = series[seriesFor(c)];
@@ -1543,6 +739,19 @@ function chooseAmount(amount) {
 }
 function openPrice(){return `Открыть за ${coin} ${number(cases[c][1]*n)}`}
 function xpBadge(index,amount=1){return icon('flash',14)+'+'+xpFor(index)*amount+' XP'}
+function previewVisible() {
+  return s.showCasePreview ?? !matchMedia('(max-height: 740px)').matches;
+}
+function togglePreview(button) {
+  if (busy) return;
+  const visible = $('#case-preview').hidden;
+  s.showCasePreview = visible;
+  $('#case-preview').hidden = !visible;
+  button.setAttribute('aria-expanded', String(visible));
+  button.title = visible ? 'Свернуть изображение' : 'Развернуть изображение';
+  save();
+  if (visible) enterSurface($('.stage .box'));
+}
 function bindCaseSwipe() {
   let point;
   const stage=$('.stage');
@@ -1560,7 +769,7 @@ function card(i,label,action='',lazy=true) {
   const tag=action?'button':'div';
   return `<${tag} class="collectible" style="--r:${tones[rank(i)]}" ${action?'onclick="'+action+'"':''}>
     <span class="picture">${art(i,lazy)}<span class="badge">${label}</span></span>
-    <span class="card-info"><strong>${names[i]}</strong><small><i></i><span data-market="${i}">${market(i)}</span></small>${gifts[i].exchange!==undefined?`<small class="exchange-value">Обмен · ${value[i]} ${coin}</small>`:''}</span>
+    <span class="card-info"><strong>${names[i]}</strong><small><i></i><span data-market="${i}">${market(i)}</span></small>${gifts[i].exchange!==undefined?`<small class="exchange-value">Обмен ${value[i]} ${coin}</small>`:''}</span>
   </${tag}>`;
 }
 function winRow({i,id}) {
@@ -1581,6 +790,7 @@ function prizeGrid(index, order='odds') {
 }
 function casesScreen() {
   const [name]=cases[c];
+  const preview=previewVisible();
   const seriesIndex=seriesFor(c);
   const {start,end}=series[seriesIndex];
   const starter=c>=starterOffset;
@@ -1596,8 +806,8 @@ function casesScreen() {
     <button class="quick" onclick="go(2)">${icon('rewards',16)}Награды ${ready?'<b>'+ready+'</b>':''}</button>
     </div>
     <section class="hero" style="${theme(c)}">
-      <div class="case-title"><h2>${name}</h2><span id="xp-badge" class="xp">${xpBadge(c,n)}</span></div>
-      <div class="stage">
+      <div class="case-title"><h2><button class="case-fold" aria-expanded="${preview}" aria-controls="case-preview" title="${preview?'Свернуть изображение':'Развернуть изображение'}" onclick="togglePreview(this)">${name}${icon('right',15)}</button></h2><span id="xp-badge" class="xp">${xpBadge(c,n)}</span></div>
+      <div class="stage" id="case-preview" ${preview?'':'hidden'}>
         <div class="orbital"></div>${studioCase(c)}
         <button class="arr prev" aria-label="Предыдущий кейс" onclick="switchCase(-1)">${icon('left')}</button>
         <button class="arr next" aria-label="Следующий кейс" onclick="switchCase(1)">${icon('right')}</button>
@@ -1851,7 +1061,8 @@ async function roll(freeIndex=null) {
   beep(340);
   modal.style.setProperty('--a',allCases[caseIndex][2]);
   try {
-    const chest=free?$('.free-card:nth-child('+(freeIndex+1)+') .box'):$('.stage .box');
+    const chest=free?$('.free-card:nth-child('+(freeIndex+1)+') .box'):
+      ($('.stage').hidden ? $('.case-list [aria-pressed=true] .box') : $('.stage .box'));
     if (chest?.animate && motion()) {
       await chest.animate([{transform:'scale(1)'},{transform:'scale(.95)',offset:.4},{transform:'scale(1.06)',filter:'brightness(1.3)'}],
         {duration:225,easing:'ease-out'}).finished;
