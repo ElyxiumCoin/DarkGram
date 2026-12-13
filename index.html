@@ -1,4 +1,5 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0e"><title>DarkGram · Кейсы</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0e"><title>DarkGram · Кейсы</title>
+<script defer src="https://telegram.org/js/telegram-web-app.js?65"></script>
 <style>
 :root{color-scheme:dark;--bg:#101316;--surface:#1b2025;--line:#363c40;--text:#f6f3eb;--muted:#aeb4b8;--accent:#e9ce96;--radius:14px;font:15px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:radial-gradient(ellipse 700px 420px at 50% 0,#293036,transparent),var(--bg);color:var(--text);min-height:100vh}
@@ -30,7 +31,13 @@ dialog{width:min(94%,430px);max-height:88dvh;margin:auto;padding:18px;text-align
 
 .stage{aspect-ratio:760/448}.stage .box{object-fit:contain}.xp-list .xp-case{display:flex;align-items:center;gap:12px}.xp-case img{width:56px;height:34px;object-fit:cover;border-radius:5px}.xp-list>div{align-items:center}
 .album-score{display:flex;align-items:baseline;gap:6px;margin-top:10px}.album-score b{font-size:42px;line-height:1;letter-spacing:-.06em}.album-score span{color:var(--muted);font-size:18px}.album-summary .album-meter{margin-top:14px}
-</style>
+
+/* Keep vertical drags inside the scrolling game surface. */
+html,body{height:100%;overflow:hidden;overscroll-behavior-y:none}
+body{height:100dvh;min-height:0;display:flex;flex-direction:column}
+header{flex:none}
+main{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+</style></head>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="gold" x2=".35" y2="1"><stop stop-color="#fffec6"/><stop offset=".4" stop-color="#ffdf44"/><stop offset="1" stop-color="#ff8c0b"/></linearGradient>
 <path id="star" d="M0-46Q5-46 8-39L18-18 41-15Q54-13 45-3L27 14 31 37Q33 49 21 44L0 33 -21 44Q-33 49-31 37L-27 14 -45-3Q-54-13-41-15L-18-18-8-39Q-5-46 0-46"/>
@@ -890,7 +897,7 @@ function feedback(message) {
   clearTimeout(feedbackTimer);
   feedbackTimer = setTimeout(() => banner.textContent = '', 2000);
 }
-function go(p){if(busy)return;const direction=Math.sign(p-page);page=p;render();scrollTo(0,0);if(direction)enterSurface(main,8*direction)}
+function go(p){if(busy)return;const direction=Math.sign(p-page);page=p;render();main.scrollTop=0;if(direction)enterSurface(main,8*direction)}
 function switchCase(d){if(busy)return;c=(c+d+cases.length)%cases.length;n=1;render();enterSurface($('.hero'),12*Math.sign(d))}
 const today=()=>new Date().toDateString();
 function render(){
@@ -1029,6 +1036,17 @@ const i=won[0].i;modal.style.setProperty('--r',i<0?'#ffd770':tones[rank(i)]);
 show(`<h2>${won.length===1?'Ваша награда':'Ваши награды'}</h2>${won.length===1 && i<0 ? starsArt(i) : won.length===1?'<div class="prize-portrait">'+art(i)+'</div><span class="rate">'+rarity[rank(i)]+'</span><h2>'+names[i]+'</h2><small class="serial">Игровой № '+won[0].id+'</small><p class="win-price">Минимум коллекции · <b data-market="'+i+'">'+market(i)+'</b></p>':'<div class="grid">'+won.map(o=>o.i<0?starCard(o.i,'На баланс'):card(o.i,'#'+o.id,'')).join('')+'</div>'}<div class="earned-xp ${levelProgress().level > previousLevel ? 'level-up' : ''}"><b>+${gained} XP</b><span>${levelProgress().level > previousLevel ? "Новый уровень · " + levelProgress().level : "Уровень " + levelProgress().level}</span></div><button class="cta" onclick="modal.close()">Продолжить</button>${collected.length?`<button class="secondary" onclick="sell([${collected.map(o=>o.id)}])">Обменять подарки на ${coin} ${collected.reduce((sum,o)=>sum+value[o.i],0)}</button>`:''}${starTotal?`<p>На баланс зачислено ${starTotal} ★</p>`:''}`,'win')
 }
 render()
+function setupTelegramWindow() {
+  const app = window.Telegram?.WebApp;
+  if (!app || app.platform === 'unknown') return;
+  if (app.isVersionAtLeast?.('7.7')) app.disableVerticalSwipes();
+  app.expand();
+  app.ready();
+}
+if (typeof window !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupTelegramWindow, {once:true});
+  else setupTelegramWindow();
+}
 let lastCalendarDay = freePeriod(0).key;
 function refreshCalendar() {
   const current = freePeriod(0).key;
